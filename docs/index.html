@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Deep Learning Foundations Lab | Bishop Ch. 1–20 &amp; gcp-ml-hands-on</title>
-  <meta name="description" content="Interactive visual lab for Deep Learning: Activations & Derivatives, Transformer Self-Attention, CNN 2D Convolution & IoU, GNNs, Sampling, VAEs, GANs, Flows & Diffusion.">
+  <title>Deep Learning Foundations Lab | Visual Neurons, Architectures &amp; Frameworks</title>
+  <meta name="description" content="Visual beginner-friendly Deep Learning guide: core building blocks, single-layer regression vs classification simulator, 10 neural net architectures, PyTorch/TensorFlow/JAX, Attention spotlight & Generative AI analogies.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261220">
+  <link rel="stylesheet" href="style.css?v=20261220b">
   <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
 </head>
 <body>
@@ -29,38 +29,88 @@
 
   <main class="wrap">
     <section class="hero">
-      <p class="eyebrow">Bishop Ch. 1–20 · Backprop · CNNs &amp; GNNs · Transformers · GANs · Flows · VAEs · Diffusion</p>
-      <h1>Deep Learning Foundations Lab</h1>
+      <p class="eyebrow">Core Building Blocks · Single-Layer Simulator · 10 Neural Net Types · PyTorch / TF / JAX · Plain-English AI</p>
+      <h1>Deep Learning Foundations — Visually Explained</h1>
       <p class="lead">
-        Interactive visual companion spanning <strong>Bishop &amp; Bishop’s 20 chapters</strong> — from <strong>Entropy, KL &amp; Backprop</strong> to <strong>Self-Attention, CNNs, GNNs &amp; Diffusion Models</strong> — bridged directly to your cloud training repo <strong><code>gcp-ml-hands-on</code></strong>.
+        Start from <strong>how 1 neuron works</strong> (<code>x · w + b → activation → loss → backprop</code>), play with <strong>Regression vs Classification</strong> live, explore <strong>all 10 Neural Network architectures</strong> visually, compare <strong>PyTorch / TensorFlow / JAX</strong>, and demystify <strong>Attention &amp; Generative AI</strong> with everyday analogies.
       </p>
       <div class="chap-pills">
-        <a href="#chMap">0. 20-Chapter Roadmap</a>
-        <a href="#chAct">1. Activations &amp; Derivatives</a>
-        <a href="#chAttn">2. Self-Attention Heatmap</a>
-        <a href="#chCnn">3. CNN Filter &amp; IoU Lab</a>
-        <a href="#chGen">4. Generative Models (GAN/VAE/Flow/Diffusion)</a>
-        <a href="#chMods">5. Modules &amp; Cloud Bridge</a>
+        <a href="#chCore">0. Core Building Blocks</a>
+        <a href="#chSingle">1. Single-Layer Net (Reg vs Class)</a>
+        <a href="#chNets">2. All 10 Neural Net Types</a>
+        <a href="#chFrameworks">3. Frameworks (PyTorch/TF/JAX)</a>
+        <a href="#chAttn">4. Attention Spotlight &amp; Activations</a>
+        <a href="#chGen">5. Generative AI (Plain English)</a>
+        <a href="#chMods">6. Guides &amp; Cloud Bridge</a>
       </div>
     </section>
 
-    <section id="chMap" class="panel section">
+    <section id="chCore" class="panel section">
+      <div class="sec-head">
+        <h2>0. Core Building Blocks: How Every Neural Network Learns</h2>
+        <p>Follow one complete training loop left-to-right (<strong>Forward Pass</strong>) then right-to-left (<strong>Backpropagation</strong>).</p>
+      </div>
+      <div id="coreLoopSvg" class="chart-wrap" style="margin-bottom:12px;"></div>
+      <div id="coreCards" class="card-grid"></div>
+    </section>
+
+    <section id="chSingle" class="panel section">
       <div class="sec-head row-between">
         <div>
-          <h2>0. Complete 20-Chapter Deep Learning Roadmap</h2>
-          <p>Select a track to see exact chapters, core equations, architectures, and matching <code>gcp-ml-hands-on</code> folder links.</p>
+          <h2>1. Single-Layer Neural Net: Regression vs Classification (Live Inputs &amp; Activations)</h2>
+          <p>Slide inputs <code>x</code>, weights <code>w</code>, and bias <code>b</code> — or switch task &amp; activation — to watch the exact math happen live.</p>
         </div>
-        <div id="mapTabs" class="seg-buttons"></div>
+        <div id="slTaskTabs" class="seg-buttons"></div>
       </div>
-      <div id="mapCards" class="card-grid"></div>
+      <div class="inline-controls">
+        <label>Activation:
+          <select id="slAct">
+            <option value="linear">Linear (no bend — Regression)</option>
+            <option value="relu">ReLU (zero if negative)</option>
+            <option value="sigmoid">Sigmoid (0 to 1 probability)</option>
+            <option value="tanh">Tanh (−1 to +1 centered)</option>
+          </select>
+        </label>
+        <label>x₁: <strong id="slX1v">2.0</strong> <input id="slX1" type="range" min="-3" max="5" step="0.5" value="2.0"></label>
+        <label>w₁: <strong id="slW1v">1.2</strong> <input id="slW1" type="range" min="-3" max="3" step="0.2" value="1.2"></label>
+        <label>x₂: <strong id="slX2v">1.0</strong> <input id="slX2" type="range" min="-3" max="5" step="0.5" value="1.0"></label>
+        <label>w₂: <strong id="slW2v">-0.6</strong> <input id="slW2" type="range" min="-3" max="3" step="0.2" value="-0.6"></label>
+        <label>bias b: <strong id="slBv">0.4</strong> <input id="slB" type="range" min="-4" max="4" step="0.2" value="0.4"></label>
+      </div>
+      <div class="two-col">
+        <div id="slSvg" class="chart-wrap"></div>
+        <div id="slSummary" class="card-grid"></div>
+      </div>
+    </section>
+
+    <section id="chNets" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>2. All 10 Neural Network Categories — Visual Guide &amp; When to Use Each</h2>
+          <p>Click any architecture from your study list to see how data flows through it and where teams use it in production.</p>
+        </div>
+      </div>
+      <div id="netTabs" class="seg-buttons" style="margin-bottom:12px;"></div>
+      <div class="two-col">
+        <div id="netSvg" class="chart-wrap"></div>
+        <div id="netCards" class="card-grid"></div>
+      </div>
+    </section>
+
+    <section id="chFrameworks" class="panel section">
+      <div class="sec-head">
+        <h2>3. Deep Learning Frameworks: When to Use What</h2>
+        <p>Click any framework card to visit its official Getting Started guide.</p>
+      </div>
+      <div id="fwGrid" class="card-grid"></div>
     </section>
 
     <section class="section two-col">
       <div id="chAct" class="panel">
         <div class="sec-head row-between">
           <div>
-            <h2>1. Activation Functions &amp; Derivatives (<code>f(x)</code> &amp; <code>f'(x)</code>)</h2>
-            <p>Blue = Activation <code>f(x)</code> · Orange = Derivative <code>f'(x)</code> (watch vanishing gradients on Sigmoid/Tanh!).</p>
+            <h2>4A. Activation Curves &amp; Derivatives</h2>
+            <p>Blue = output <code>f(x)</code> · Orange = slope <code>f'(x)</code> used by Backprop.</p>
           </div>
           <div id="actTabs" class="seg-buttons"></div>
         </div>
@@ -70,42 +120,22 @@
 
       <div id="chAttn" class="panel">
         <div class="sec-head">
-          <h2>2. Transformer Scaled Dot-Product Attention</h2>
-          <p>Adjust <strong>Softmax Temperature</strong> to sharpen or flatten token-to-token attention weights.</p>
+          <h2>4B. Self-Attention = A "Reading Spotlight"</h2>
+          <p><strong>Plain English:</strong> When reading <em>"The animal didn't cross because <strong>it</strong> was tired"</em>, Attention shines a bright spotlight from <strong>it</strong> back onto <strong>animal</strong>! <strong>Temperature (τ)</strong> is the spotlight focus dial: low τ = sharp laser on 1 word; high τ = soft lamp across all words.</p>
         </div>
         <div class="inline-controls">
-          <label>Temperature τ: <strong id="attnTempVal">1.0</strong> <input id="attnTemp" type="range" min="0.4" max="2.5" step="0.1" value="1.0"></label>
+          <label>Focus Dial (τ): <strong id="attnTempVal">1.0</strong> <input id="attnTemp" type="range" min="0.4" max="2.5" step="0.1" value="1.0"></label>
         </div>
         <div id="attnSvg" class="chart-wrap"></div>
         <div id="attnMeta" class="meta-bar"></div>
       </div>
     </section>
 
-    <section id="chCnn" class="panel section">
-      <div class="sec-head row-between">
-        <div>
-          <h2>3. CNN 2D Convolution Filter &amp; Object-Detection IoU</h2>
-          <p>Switch 3×3 filter kernels over a vertical-edge image to compute the live feature map, or slide Bounding Box offset for IoU.</p>
-        </div>
-        <div id="cnnTabs" class="seg-buttons"></div>
-      </div>
-      <div class="two-col">
-        <div id="cnnSvg" class="chart-wrap"></div>
-        <div class="panel" style="background:var(--surface-2);">
-          <div class="inline-controls">
-            <label>Predicted Box Shift (Δx): <strong id="iouShiftVal">0.5</strong> <input id="iouShift" type="range" min="0" max="2.4" step="0.1" value="0.5"></label>
-          </div>
-          <div id="iouSvg" class="chart-wrap"></div>
-          <div id="iouMeta" class="meta-bar"></div>
-        </div>
-      </div>
-    </section>
-
     <section id="chGen" class="panel section">
       <div class="sec-head row-between">
         <div>
-          <h2>4. Modern Deep Generative Models Comparison (Ch. 17–20)</h2>
-          <p>Compare GANs, Normalizing Flows, VAEs, and Diffusion Models (DDPM / Score Matching / CFG).</p>
+          <h2>5. What Are Generative Models? (Everyday Analogies — Ch. 17–20)</h2>
+          <p>Regular AI <strong>labels</strong> existing data (<em>"That's a cat"</em>). <strong>Generative AI creates brand-new data</strong> (new photos, voices, text). Compare the 4 recipes using plain-English analogies!</p>
         </div>
         <div id="genTabs" class="seg-buttons"></div>
       </div>
@@ -117,8 +147,8 @@
 
     <section id="chMods" class="section panel">
       <div class="sec-head">
-        <h2>5. Curriculum Modules &amp; <code>gcp-ml-hands-on</code> Production Bridge</h2>
-        <p>Study the math &amp; concepts here, then run Vertex AI / KFP v2 / TF-PyTorch-JAX pipelines inside <code>gcp-ml-hands-on</code>.</p>
+        <h2>6. Curriculum Guides (Bishop Ch. 1–20) &amp; <code>gcp-ml-hands-on</code> Bridge</h2>
+        <p>Every concept has a dedicated Markdown guide in this repo and runnable cloud pipelines in <code>gcp-ml-hands-on</code>.</p>
       </div>
       <div id="modGrid" class="card-grid"></div>
     </section>
@@ -127,6 +157,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/deep-learning-foundations-lab" target="_blank" rel="noopener">deep-learning-foundations-lab</a> · Companion to <a href="https://github.com/amirthaganeshp/gcp-ml-hands-on" target="_blank" rel="noopener">gcp-ml-hands-on</a></span>
   </footer>
-  <script src="app.js?v=20261220" defer></script>
+  <script src="app.js?v=20261220b" defer></script>
 </body>
 </html>
