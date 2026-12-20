@@ -85,8 +85,8 @@ let fbStep = 0;
 const FB_STEPS = [
   { id: 0, lbl: '1. Forward Pass', w: '0.5', b: '0.0', z: '1.0', loss: '4.0', grad: '—', dir: 'fwd', note: 'Multiply input x=2.0 by weight w=0.5, add b=0.0 → prediction ŷ = <strong>1.0</strong> (true y = 3.0).' },
   { id: 1, lbl: '2. Compute Loss', w: '0.5', b: '0.0', z: '1.0', loss: '4.0', grad: '∂L/∂ŷ = −4.0', dir: 'loss', note: 'MSE Loss = (1.0 − 3.0)² = <strong>4.0</strong>. We guessed too LOW by 2.0!' },
-  { id: 2, lbl: '3. Backprop (Blame)', w: '0.5', b: '0.0', z: '1.0', loss: '4.0', grad: '∂L/∂w=−8, ∂L/∂b=−4', dir: 'bwd', note: 'Chain Rule flows backward: <strong>∂L/∂w = −4 × 2.0 = −8.0</strong>, <strong>∂L/∂b = −4.0</strong>. Negative means: nudge w & b UP!' },
-  { id: 3, lbl: '4. Update Weights', w: '1.3', b: '0.4', z: '1.0→3.0', loss: '4.0→0.0', grad: 'w←1.3, b←0.4', dir: 'upd', note: 'With learning rate η=0.1: <strong>w = 0.5 − 0.1(−8) = 1.3</strong> and <strong>b = 0.0 − 0.1(−4) = 0.4</strong>.' },
+  { id: 2, lbl: '3. Backprop (Blame)', w: '0.5', b: '0.0', z: '1.0', loss: '4.0', grad: '∂L/∂w=−8, ∂L/∂b=−4', dir: 'bwd', note: 'Chain Rule (for <code>L = (ŷ − y)²</code>, <code>ŷ = w·x + b</code>):<br>• <code>∂L/∂ŷ = 2(ŷ − y) = 2(1 − 3) = −4.0</code><br>• <code>∂L/∂w = (∂L/∂ŷ) · x = −4 × 2.0 = −8.0</code><br>• <code>∂L/∂b = (∂L/∂ŷ) · 1 = −4.0</code><br><em>Negative slope means: nudge w &amp; b UP to lower Loss!</em>' },
+  { id: 3, lbl: '4. Update Weights', w: '1.3', b: '0.4', z: '1.0→3.0', loss: '4.0→0.0', grad: 'w←1.3, b←0.4', dir: 'upd', note: '<strong>Gradient Descent Formula:</strong> <code>param_new = param_old − η × gradient</code><br>• <code>w_new = w_old − η·(∂L/∂w) = 0.5 − 0.1(−8.0) = 0.5 + 0.8 = <strong>1.3</strong></code><br>• <code>b_new = b_old − η·(∂L/∂b) = 0.0 − 0.1(−4.0) = 0.0 + 0.4 = <strong>0.4</strong></code><br><em>We subtract (−) to walk downhill; subtracting a negative adds!</em>' },
   { id: 4, lbl: '5. Re-check Forward', w: '1.3', b: '0.4', z: '3.0', loss: '0.0', grad: 'Done!', dir: 'done', note: 'New prediction: <strong>ŷ = (1.3 × 2.0) + 0.4 = 3.0</strong>! Loss dropped from <strong>4.0 → 0.0</strong>!' },
 ];
 function renderFb() {

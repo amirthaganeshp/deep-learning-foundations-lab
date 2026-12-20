@@ -77,9 +77,10 @@ Start with one simple neuron (`ŷ = w·x + b`), **no activation**, and **MSE los
    - `∂L/∂ŷ = 2 × (1.0 − 3.0) = −4.0` *(negative means ŷ needs to go UP)*
    - `∂L/∂w = ∂L/∂ŷ × x = −4.0 × 2.0 = −8.0`
    - `∂L/∂b = ∂L/∂ŷ × 1 = −4.0`
-4. **Gradient Descent Update (`w_new = w − η × grad`):**
-   - `w_new = 0.5 − 0.1 × (−8.0) = 1.3`
-   - `b_new = 0.0 − 0.1 × (−4.0) = 0.4`
+4. **Gradient Descent Update Formula:**
+   - General rule: **`param_new = param_old − η × gradient`** *(subtract to step downhill; subtracting a negative adds!)*
+   - `w_new = w_old − η · (∂L/∂w) = 0.5 − 0.1 × (−8.0) = 0.5 + 0.8 = 1.3`
+   - `b_new = b_old − η · (∂L/∂b) = 0.0 − 0.1 × (−4.0) = 0.0 + 0.4 = 0.4`
 5. **Re-check Forward Pass:** `ŷ_new = (1.3 × 2.0) + 0.4 = 3.0` → Loss drops from **4.0 → 0.0**!
 
 ---
