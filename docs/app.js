@@ -312,26 +312,245 @@ document.getElementById('prodCards').innerHTML = [
   ['warn-card', 'Modern Workflow Tooling', '<ul class="sub-list"><li><strong>PyTorch</strong> (research &amp; LLMs), <strong>TensorFlow/Keras</strong> (production/mobile), <strong>JAX</strong> (TPU speed).</li><li><strong>GPU Notebooks:</strong> Google Colab, Kaggle, Vertex AI Workbench, Jupyter + CUDA.</li></ul>'],
 ].map(([cls, h, body]) => `<div class="card ${cls}"><strong>${h}</strong><span>${body}</span></div>`).join('');
 
-// --- 2. All 10 Neural Network Categories ---
+// --- 2. All 10 Neural Network Categories (Rich Real-World Visuals & Subtypes) ---
 let netId = 'perceptron';
 const NETS = [
-  { id: 'perceptron', lbl: '1. Perceptron', idea: 'Single neuron drawing one straight separating line.', where: 'Teaching fundamentals, linearly separable binary checks.', svg: () => `<svg viewBox="0 0 360 120"><circle cx="60" cy="36" r="14" fill="#38bdf8"/><circle cx="60" cy="84" r="14" fill="#34d399"/><line x1="74" y1="36" x2="184" y2="60" stroke="var(--muted)" stroke-width="2"/><line x1="74" y1="84" x2="184" y2="60" stroke="var(--muted)" stroke-width="2"/><circle cx="204" cy="60" r="22" fill="#a78bfa"/><text x="204" y="64" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Σ+f</text><line x1="226" y1="60" x2="290" y2="60" stroke="#fb923c" stroke-width="2.5"/><text x="300" y="64" fill="var(--text)" font-size="11">ŷ</text></svg>` },
-  { id: 'mlp', lbl: '2. MLP (Tabular)', idea: 'Stacked dense hidden layers combining all spreadsheet features.', where: 'Credit risk, churn prediction, pricing on structured tables.', svg: () => `<svg viewBox="0 0 360 120">${[30, 60, 90].map((y1) => [24, 60, 96].map((y2) => `<line x1="60" y1="${y1}" x2="165" y2="${y2}" stroke="rgba(148,163,184,0.35)"/><line x1="165" y1="${y2}" x2="275" y2="60" stroke="rgba(148,163,184,0.35)"/>`).join('')).join('')}${[30, 60, 90].map((y) => `<circle cx="60" cy="${y}" r="10" fill="#38bdf8"/>`).join('')}${[24, 60, 96].map((y) => `<circle cx="165" cy="${y}" r="10" fill="#34d399"/>`).join('')}<circle cx="275" cy="60" r="12" fill="#fb923c"/></svg>` },
-  { id: 'cnn', lbl: '3. CNN (Images)', idea: 'Sliding 3×3 filter windows detect edges → textures → full objects.', where: 'Medical X-rays, autonomous driving, facial/object detection.', svg: () => `<svg viewBox="0 0 360 120"><rect x="24" y="24" width="66" height="66" rx="4" fill="rgba(56,189,248,0.18)" stroke="#38bdf8"/><rect x="34" y="34" width="24" height="24" fill="#fb923c" opacity="0.65"/><text x="118" y="62" fill="var(--muted)" font-size="14">→</text><rect x="148" y="30" width="44" height="54" rx="4" fill="#34d399" opacity="0.7"/><text x="218" y="62" fill="var(--muted)" font-size="14">→</text><rect x="248" y="42" width="84" height="30" rx="6" fill="#a78bfa"/><text x="290" y="61" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">Cat 94%</text></svg>` },
-  { id: 'rnn', lbl: '4. RNN / LSTM / GRU', idea: 'Passes a hidden "memory note" step-by-step across sequences.', where: 'Classic speech, sensor streams, stock/weather sequences.', svg: () => `<svg viewBox="0 0 360 120">${[50, 150, 250].map((x, i) => `<rect x="${x}" y="38" width="62" height="44" rx="8" fill="rgba(52,211,153,0.18)" stroke="#34d399"/><text x="${x + 31}" y="64" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">Cell t+${i}</text>${i < 2 ? `<line x1="${x + 62}" y1="60" x2="${x + 100}" y2="60" stroke="#fb923c" stroke-width="2.5"/>` : ''}`).join('')}<text x="180" y="106" text-anchor="middle" fill="#fb923c" font-size="10">Memory state passes step-by-step →</text></svg>` },
-  { id: 'trans', lbl: '5. Transformers', idea: 'Reads ALL words simultaneously with a spotlight linking related tokens.', where: 'LLMs (ChatGPT, Gemini), translation, code gen, ViT vision.', svg: () => `<svg viewBox="0 0 360 120"><text x="60" y="34" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">animal</text><text x="180" y="34" text-anchor="middle" fill="var(--muted)" font-size="11">street</text><text x="295" y="34" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">it</text><path d="M295,42 Q180,108 60,42" fill="none" stroke="#38bdf8" stroke-width="4"/><path d="M295,42 Q235,76 180,42" fill="none" stroke="#94a3b8" stroke-width="1.5" opacity="0.5"/><text x="180" y="102" text-anchor="middle" fill="var(--muted)" font-size="10">Attention shines brightest link: "it" → "animal" (65%)</text></svg>` },
-  { id: 'emb', lbl: '6. Embeddings', idea: 'Maps words or user IDs into coordinates where similar meanings sit close.', where: 'Semantic search, RAG vector DBs, music/movie discovery.', svg: () => `<svg viewBox="0 0 360 120"><circle cx="80" cy="40" r="6" fill="#38bdf8"/><text x="90" y="44" fill="var(--text)" font-size="10">King</text><circle cx="110" cy="64" r="6" fill="#38bdf8"/><text x="120" y="68" fill="var(--text)" font-size="10">Queen</text><circle cx="255" cy="76" r="6" fill="#fb923c"/><text x="265" y="80" fill="var(--text)" font-size="10">Apple</text><circle cx="275" cy="52" r="6" fill="#fb923c"/><text x="285" y="56" fill="var(--text)" font-size="10">Orange</text></svg>` },
-  { id: 'ae', lbl: '7. Autoencoders', idea: 'Compresses input into a tiny bottleneck, then rebuilds the original.', where: 'Anomaly detection (high rebuild error!), image denoising, compression.', svg: () => `<svg viewBox="0 0 360 120"><polygon points="36,24 128,44 128,76 36,96" fill="rgba(56,189,248,0.2)" stroke="#38bdf8"/><rect x="148" y="46" width="54" height="28" rx="4" fill="#fb923c"/><text x="175" y="64" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="700">Bottleneck</text><polygon points="222,44 316,24 316,96 222,76" fill="rgba(52,211,153,0.2)" stroke="#34d399"/></svg>` },
-  { id: 'wd', lbl: '8. Wide & Deep', idea: 'Wide linear branch memorizes exact rules; Deep branch generalizes new combos.', where: 'App Store, e-commerce & ads recommendation ranking.', svg: () => `<svg viewBox="0 0 360 120"><rect x="30" y="20" width="170" height="28" rx="6" fill="rgba(56,189,248,0.18)" stroke="#38bdf8"/><text x="115" y="38" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">Wide Branch (Memorize)</text><rect x="30" y="68" width="170" height="28" rx="6" fill="rgba(52,211,153,0.18)" stroke="#34d399"/><text x="115" y="86" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Deep Branch (Generalize)</text><rect x="242" y="44" width="90" height="32" rx="6" fill="#fb923c"/><text x="287" y="64" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">Final Score</text></svg>` },
-  { id: 'twotower', lbl: '9. Two-Tower Retrieval', idea: 'Encodes User & Item separately into vectors, matches fast via dot product.', where: 'Searching millions of YouTube videos or products in milliseconds.', svg: () => `<svg viewBox="0 0 360 120"><rect x="34" y="20" width="110" height="34" rx="6" fill="#38bdf8"/><text x="89" y="41" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">User Tower</text><rect x="34" y="68" width="110" height="34" rx="6" fill="#34d399"/><text x="89" y="89" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">Item Tower</text><circle cx="255" cy="60" r="24" fill="#fb923c"/><text x="255" y="64" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">u · v</text></svg>` },
-  { id: 'gnn', lbl: '10. GNN (Graphs)', idea: 'Nodes pass messages to connected neighbors across irregular graphs.', where: 'Drug molecules, AML fraud rings, social communities.', svg: () => `<svg viewBox="0 0 360 120"><line x1="180" y1="60" x2="90" y2="30" stroke="var(--muted)" stroke-width="2"/><line x1="180" y1="60" x2="100" y2="95" stroke="var(--muted)" stroke-width="2"/><line x1="180" y1="60" x2="265" y2="40" stroke="#fb923c" stroke-width="2.5"/><circle cx="180" cy="60" r="16" fill="#38bdf8"/><circle cx="90" cy="30" r="10" fill="#34d399"/><circle cx="100" cy="95" r="10" fill="#34d399"/><circle cx="265" cy="40" r="11" fill="#fb923c"/></svg>` },
+  {
+    id: 'perceptron',
+    lbl: '1. Perceptron',
+    analogy: 'A single <strong>yes/no judge</strong> weighing two clues (e.g., "Should I carry an umbrella?" using Cloudiness &amp; Humidity) and drawing <strong>one straight dividing line</strong>.',
+    steps: ['Take numeric clues: <code>Cloud=0.8</code>, <code>Humidity=0.9</code>.', 'Multiply each by its importance weight (<code>w₁, w₂</code>) and add bias <code>b</code>.', 'If total score <code>z &gt; 0</code> → output <strong>1 (Yes)</strong>, else <strong>0 (No)</strong>.'],
+    subs: ['<strong>Single-Layer Perceptron</strong> — 1 neuron, straight line only (fails on XOR!).', '<strong>Adaline / Delta Rule</strong> — updates using continuous error before thresholding.', '<strong>Logistic Regression</strong> — smooth Sigmoid version outputting 0–100% probability.'],
+    use: '<strong>Use for:</strong> Learning fundamentals &amp; simple linearly separable checks.<br><strong>Limit:</strong> Cannot learn curves or XOR (that is why we stack layers into an MLP!).',
+    svg: () => `<svg viewBox="0 0 760 175">
+      <rect x="20" y="26" width="150" height="48" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.8"/><text x="95" y="47" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">x₁: Cloudiness = 0.8</text><text x="95" y="64" text-anchor="middle" fill="var(--muted)" font-size="10">Input Clue 1</text>
+      <rect x="20" y="98" width="150" height="48" rx="8" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="1.8"/><text x="95" y="119" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">x₂: Humidity = 0.9</text><text x="95" y="136" text-anchor="middle" fill="var(--muted)" font-size="10">Input Clue 2</text>
+      <line x1="170" y1="50" x2="296" y2="86" stroke="#38bdf8" stroke-width="2.5"/><text x="228" y="56" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">× w₁ = 1.2</text>
+      <line x1="170" y1="122" x2="296" y2="86" stroke="#34d399" stroke-width="2.5"/><text x="228" y="122" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">× w₂ = 1.0</text>
+      <circle cx="348" cy="86" r="52" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="2.2"/><text x="348" y="76" text-anchor="middle" fill="#a78bfa" font-size="10.5" font-weight="700">Sum + Bias (−1.5)</text><text x="348" y="94" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">z = 0.96 + 0.9 − 1.5</text><text x="348" y="112" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">z = +0.36</text>
+      <line x1="400" y1="86" x2="462" y2="86" stroke="#fb923c" stroke-width="2.5"/><text x="431" y="78" text-anchor="middle" fill="#fb923c" font-size="10" font-weight="700">Step &gt; 0?</text>
+      <rect x="462" y="54" width="136" height="64" rx="10" fill="rgba(251,146,60,0.18)" stroke="#fb923c" stroke-width="2"/><text x="530" y="80" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">Output ŷ = 1</text><text x="530" y="100" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">☔ Take Umbrella!</text>
+      <rect x="618" y="34" width="124" height="104" rx="8" fill="rgba(15,23,42,0.35)" stroke="var(--border)"/>
+      <line x1="630" y1="120" x2="728" y2="52" stroke="#fb923c" stroke-width="2"/>
+      <circle cx="655" cy="70" r="5" fill="#38bdf8"/><circle cx="672" cy="60" r="5" fill="#38bdf8"/><circle cx="644" cy="90" r="5" fill="#38bdf8"/>
+      <circle cx="702" cy="108" r="5" fill="#94a3b8"/><circle cx="718" cy="88" r="5" fill="#94a3b8"/><circle cx="686" cy="116" r="5" fill="#94a3b8"/>
+      <text x="680" y="46" text-anchor="middle" fill="var(--muted)" font-size="9.5">1 straight line split</text>
+    </svg>`,
+  },
+  {
+    id: 'mlp',
+    lbl: '2. MLP (Tabular)',
+    analogy: 'A <strong>team of specialists in layers</strong> reading a spreadsheet row (Age, Income, Debt). Layer 1 learns simple ratios; Layer 2 combines them into a curved decision boundary.',
+    steps: ['Feed one spreadsheet row into Input neurons (each column = 1 neuron).', 'Every neuron connects to <strong>every</strong> neuron in the next layer (Dense / Fully Connected).', 'Apply <code>ReLU</code> between hidden layers so the network can bend curves (solves XOR!).'],
+    subs: ['<strong>Shallow MLP</strong> — 1–2 hidden layers (good for small tabular data).', '<strong>Deep MLP (DNN)</strong> — 3+ hidden layers with Dropout + BatchNorm.', '<strong>TabNet / Residual MLP</strong> — modern skip-connected MLPs for spreadsheets.'],
+    use: '<strong>Use for:</strong> Credit risk, churn, house pricing, medical tables when combined with embeddings.<br><strong>Watch out:</strong> On small spreadsheets, <strong>XGBoost / LightGBM</strong> often beats MLPs!',
+    svg: () => `<svg viewBox="0 0 760 175">
+      <text x="112" y="20" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Input Layer (Row)</text>
+      <text x="320" y="20" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">Hidden 1 (ReLU)</text>
+      <text x="500" y="20" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Hidden 2 (ReLU)</text>
+      <text x="666" y="20" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">Output (Sigmoid)</text>
+      ${[48, 92, 136].map((y1) => [44, 88, 132].map((y2) => `<line x1="176" y1="${y1}" x2="296" y2="${y2}" stroke="rgba(148,163,184,0.32)"/>`).join('')).join('')}
+      ${[44, 88, 132].map((y1) => [64, 114].map((y2) => `<line x1="344" y1="${y1}" x2="476" y2="${y2}" stroke="rgba(148,163,184,0.32)"/>`).join('')).join('')}
+      ${[64, 114].map((y1) => `<line x1="524" y1="${y1}" x2="612" y2="88" stroke="#fb923c" stroke-width="2"/>`).join('')}
+      <rect x="26" y="34" width="150" height="28" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/><text x="101" y="52" text-anchor="middle" fill="var(--text)" font-size="10.5">Age = 34</text>
+      <rect x="26" y="78" width="150" height="28" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/><text x="101" y="96" text-anchor="middle" fill="var(--text)" font-size="10.5">Income = $82k</text>
+      <rect x="26" y="122" width="150" height="28" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/><text x="101" y="140" text-anchor="middle" fill="var(--text)" font-size="10.5">Debt = $12k</text>
+      ${[44, 88, 132].map((y, i) => `<circle cx="320" cy="${y}" r="20" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="1.8"/><text x="320" y="${y + 4}" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="700">h₁${i + 1}</text>`).join('')}
+      ${[64, 114].map((y, i) => `<circle cx="500" cy="${y}" r="20" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="1.8"/><text x="500" y="${y + 4}" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="700">h₂${i + 1}</text>`).join('')}
+      <rect x="612" y="58" width="124" height="60" rx="10" fill="rgba(251,146,60,0.18)" stroke="#fb923c" stroke-width="2"/><text x="674" y="83" text-anchor="middle" fill="#fb923c" font-size="10.5" font-weight="700">Default Risk</text><text x="674" y="102" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">8.4% (Approve)</text>
+      <text x="380" y="166" text-anchor="middle" fill="var(--muted)" font-size="10">Every line = a learned weight (w) · Stacking layers lets MLPs learn curved rules like "high debt + low income"</text>
+    </svg>`,
+  },
+  {
+    id: 'cnn',
+    lbl: '3. CNN (Images)',
+    analogy: 'A <strong>magnifying glass sliding across a photo</strong>. Early filters spot tiny edges; middle filters spot ears &amp; wheels; deep filters recognize a whole cat or car!',
+    steps: ['Slide a tiny <code>3×3</code> filter (kernel) over image pixels to compute a feature map.', 'Shrink image size with <strong>Pooling</strong> (keep the strongest signal, drop noise).', 'Stack Conv + Pool blocks → feed final summary into a small classifier head.'],
+    subs: ['<strong>LeNet / VGG</strong> — classic stacked Conv + Pool layers.', '<strong>ResNet</strong> — adds skip connections so 50–150+ layers train easily.', '<strong>U-Net</strong> — pixel-by-pixel segmentation (medical tumors/X-rays).', '<strong>YOLO / Faster R-CNN</strong> — draws bounding boxes for real-time object detection.'],
+    use: '<strong>Use for:</strong> Photos, medical scans, defect detection, autonomous driving, video frames.<br><strong>Why better than MLP:</strong> Respects 2D neighbors and shares filter weights (far fewer parameters!).',
+    svg: () => `<svg viewBox="0 0 760 175">
+      <rect x="24" y="28" width="110" height="110" rx="6" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.8"/>
+      <rect x="44" y="48" width="40" height="40" fill="rgba(251,146,60,0.45)" stroke="#fb923c" stroke-width="2"/>
+      <text x="64" y="72" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">3×3</text>
+      <text x="79" y="156" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">1. Input Image (Pixels)</text>
+      <text x="164" y="88" text-anchor="middle" fill="var(--muted)" font-size="16">→</text>
+      <rect x="192" y="34" width="104" height="98" rx="6" fill="rgba(52,211,153,0.14)" stroke="#34d399" stroke-width="1.8"/>
+      <line x1="212" y1="54" x2="276" y2="54" stroke="#34d399" stroke-width="3"/><line x1="218" y1="74" x2="218" y2="112" stroke="#34d399" stroke-width="3"/><line x1="236" y1="112" x2="276" y2="74" stroke="#34d399" stroke-width="3"/>
+      <text x="244" y="156" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">2. Conv Filters (Edges)</text>
+      <text x="326" y="88" text-anchor="middle" fill="var(--muted)" font-size="16">→</text>
+      <rect x="354" y="48" width="76" height="72" rx="6" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="1.8"/>
+      <text x="392" y="82" text-anchor="middle" fill="#a78bfa" font-size="10.5" font-weight="700">MaxPool</text><text x="392" y="98" text-anchor="middle" fill="var(--muted)" font-size="9.5">2×2 → shrink</text>
+      <text x="392" y="156" text-anchor="middle" fill="#a78bfa" font-size="10.5" font-weight="700">3. Pooling (Keep Best)</text>
+      <text x="458" y="88" text-anchor="middle" fill="var(--muted)" font-size="16">→</text>
+      <rect x="486" y="44" width="96" height="80" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="534" y="79" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">Shapes: ears,</text><text x="534" y="96" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">eyes, whiskers</text>
+      <text x="534" y="156" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">4. Deeper Layers</text>
+      <text x="608" y="88" text-anchor="middle" fill="var(--muted)" font-size="16">→</text>
+      <rect x="634" y="54" width="108" height="60" rx="10" fill="rgba(251,146,60,0.2)" stroke="#fb923c" stroke-width="2"/><text x="688" y="80" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">Softmax</text><text x="688" y="99" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">🐱 Cat: 94%</text>
+    </svg>`,
+  },
+  {
+    id: 'rnn',
+    lbl: '4. RNN / LSTM / GRU',
+    analogy: 'Reading a sentence <strong>one word at a time</strong> while jotting a short <strong>sticky-note summary</strong> to hand forward to the next word.',
+    steps: ['Word 1 (<code>"I"</code>) enters → creates memory note <code>h₁</code>.', 'Word 2 (<code>"love"</code>) enters <em>plus</em> <code>h₁</code> → updates memory note <code>h₂</code>.', 'At the end, the latest memory note predicts the next word (<code>"pizza"</code>) or sentiment!'],
+    subs: ['<strong>Vanilla RNN</strong> — simple loop, forgets long sentences (vanishing gradient).', '<strong>LSTM (Long Short-Term Memory)</strong> — adds 3 smart gates (<em>Forget, Input, Output</em>) to remember long history.', '<strong>GRU</strong> — simpler, faster 2-gate cousin of LSTM.', '<strong>Bi-LSTM</strong> — reads both left→right AND right→left.'],
+    use: '<strong>Use for:</strong> Streaming sensor/audio data &amp; classic time series.<br><strong>Watch out:</strong> Reads step-by-step (slow on GPUs); <strong>Transformers</strong> replaced RNNs for long text.',
+    svg: () => `<svg viewBox="0 0 760 175">
+      ${[
+        ['"I"', 'Step t=1', 'h₁: Subject=I', 40],
+        ['"love"', 'Step t=2', 'h₂: I + positive', 225],
+        ['"eating"', 'Step t=3', 'h₃: food coming!', 410],
+        ['Predict', 'Step t=4', '🍕 "pizza" 78%', 595],
+      ].map(([w, st, mem, x], i) => `
+        <rect x="${x}" y="18" width="128" height="32" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/><text x="${x + 64}" y="38" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">${w}</text>
+        <line x1="${x + 64}" y1="50" x2="${x + 64}" y2="74" stroke="var(--muted)" stroke-width="2"/>
+        <rect x="${x}" y="74" width="128" height="58" rx="9" fill="${i === 3 ? 'rgba(251,146,60,0.2)' : 'rgba(52,211,153,0.18)'}" stroke="${i === 3 ? '#fb923c' : '#34d399'}" stroke-width="2"/>
+        <text x="${x + 64}" y="97" text-anchor="middle" fill="var(--muted)" font-size="9.5">${st}</text>
+        <text x="${x + 64}" y="116" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">${mem}</text>
+        ${i < 3 ? `<line x1="${x + 128}" y1="103" x2="${x + 185}" y2="103" stroke="#fb923c" stroke-width="2.5"/><text x="${x + 156}" y="95" text-anchor="middle" fill="#fb923c" font-size="9.5" font-weight="700">h${i + 1} →</text>` : ''}
+      `).join('')}
+      <text x="380" y="158" text-anchor="middle" fill="var(--muted)" font-size="10.5">Sticky-note memory (h) flows left → right · LSTM/GRU add gates so old clues aren't forgotten!</text>
+    </svg>`,
+  },
+  {
+    id: 'trans',
+    lbl: '5. Transformers',
+    analogy: 'Instead of reading word-by-word, a Transformer reads the <strong>entire page at once</strong> and shines a <strong>spotlight (Attention)</strong> connecting words that explain each other.',
+    steps: ['Convert every word to a vector + add <strong>Position numbers</strong>.', 'Each word asks <em>Query (Q)</em> vs every word’s <em>Key (K)</em> to score relevance (<code>Softmax(QKᵀ/√d)</code>).', 'Blend matching <em>Values (V)</em> → pass through Feed-Forward layers; repeat 12–96×!'],
+    subs: ['<strong>Encoder-only (BERT)</strong> — reads whole sentence both ways (search, classification).', '<strong>Decoder-only (GPT, Gemini, Llama)</strong> — predicts next token left→right (chat, code).', '<strong>Encoder-Decoder (T5, Whisper)</strong> — translation &amp; audio-to-text.', '<strong>ViT (Vision Transformer)</strong> — chops images into 16×16 word-like patches.'],
+    use: '<strong>Use for:</strong> LLMs, chatbots, coding assistants, translation, summarization, multimodal AI.<br><strong>Why it won:</strong> Processes ALL words in parallel on GPUs (100× faster to train than RNNs).',
+    svg: () => `<svg viewBox="0 0 760 175">
+      ${[
+        ['The', 55, 'var(--muted)'],
+        ['animal', 165, '#38bdf8'],
+        ["didn't", 275, 'var(--muted)'],
+        ['cross', 385, 'var(--muted)'],
+        ['street', 495, '#34d399'],
+        ['it', 610, '#fb923c'],
+        ['tired', 705, 'var(--muted)'],
+      ].map(([w, x, col]) => `<rect x="${x - 36}" y="22" width="72" height="32" rx="7" fill="rgba(15,23,42,0.35)" stroke="${col}" stroke-width="1.8"/><text x="${x}" y="42" text-anchor="middle" fill="${col}" font-size="11.5" font-weight="700">${w}</text>`).join('')}
+      <path d="M610,54 Q388,150 165,54" fill="none" stroke="#38bdf8" stroke-width="5"/>
+      <text x="388" y="122" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">68% attention: "it" → "animal"</text>
+      <path d="M610,54 Q552,96 495,54" fill="none" stroke="#34d399" stroke-width="2" opacity="0.65"/>
+      <text x="552" y="92" text-anchor="middle" fill="#34d399" font-size="10">14% → street</text>
+      <path d="M610,54 Q657,92 705,54" fill="none" stroke="#fb923c" stroke-width="2.5" opacity="0.8"/>
+      <text x="665" y="92" text-anchor="middle" fill="#fb923c" font-size="10">18% → tired</text>
+      <text x="380" y="160" text-anchor="middle" fill="var(--muted)" font-size="10.5">All words processed in parallel · Multi-Head Attention runs many spotlights at the same time!</text>
+    </svg>`,
+  },
+  {
+    id: 'emb',
+    lbl: '6. Embeddings',
+    analogy: 'A <strong>meaning map (GPS for concepts)</strong>. Words, songs, or users become lists of numbers where <strong>similar things live next to each other</strong>.',
+    steps: ['Assign each word/product ID a learned coordinate vector (e.g., <code>[0.82, 0.11, −0.45...]</code>).', 'During training, items appearing in similar contexts get pulled closer together.', 'Measure closeness with <strong>Cosine Similarity</strong> or dot product.'],
+    subs: ['<strong>Word2Vec / GloVe</strong> — classic static word maps.', '<strong>Sentence / Document Embeddings</strong> — powers <strong>RAG</strong> vector search.', '<strong>Entity / ID Embeddings</strong> — user IDs, ZIP codes, SKU codes inside tabular/rec models.'],
+    use: '<strong>Use for:</strong> Semantic search ("cheap flights" matches "budget airfare"), RAG chatbots, Netflix/Spotify taste matching.<br><strong>Key trick:</strong> Even enables math like <code>King − Man + Woman ≈ Queen</code>!',
+    svg: () => `<svg viewBox="0 0 760 175">
+      <rect x="28" y="16" width="704" height="132" rx="10" fill="rgba(15,23,42,0.3)" stroke="var(--border)"/>
+      <circle cx="155" cy="54" r="7" fill="#38bdf8"/><text x="169" y="58" fill="var(--text)" font-size="11.5" font-weight="700">King [0.9, 0.8]</text>
+      <circle cx="210" cy="108" r="7" fill="#38bdf8"/><text x="224" y="112" fill="var(--text)" font-size="11.5" font-weight="700">Queen [0.8, 0.3]</text>
+      <circle cx="115" cy="100" r="7" fill="#a78bfa"/><text x="48" y="122" fill="#a78bfa" font-size="10.5">Prince</text>
+      <line x1="155" y1="54" x2="210" y2="108" stroke="#38bdf8" stroke-dasharray="4,3"/>
+      <text x="180" y="138" text-anchor="middle" fill="#38bdf8" font-size="10">Cluster: Royalty</text>
+      <circle cx="515" cy="58" r="7" fill="#34d399"/><text x="529" y="62" fill="var(--text)" font-size="11.5" font-weight="700">Apple [−0.7, 0.9]</text>
+      <circle cx="565" cy="102" r="7" fill="#34d399"/><text x="579" y="106" fill="var(--text)" font-size="11.5" font-weight="700">Orange [−0.8, 0.4]</text>
+      <text x="555" y="138" text-anchor="middle" fill="#34d399" font-size="10">Cluster: Fruit</text>
+      <text x="380" y="84" text-anchor="middle" fill="#fb923c" font-size="10.5" font-weight="700">Far apart = unrelated</text>
+      <line x1="305" y1="88" x2="465" y2="88" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="4,4"/>
+      <text x="380" y="166" text-anchor="middle" fill="var(--muted)" font-size="10">Similar meanings get tiny distance (high Cosine Similarity) · Different meanings sit far away</text>
+    </svg>`,
+  },
+  {
+    id: 'ae',
+    lbl: '7. Autoencoders',
+    analogy: 'Drawing a portrait using only <strong>5 short bullet notes</strong> (bottleneck), then asking someone else to re-sketch the photo from those notes alone.',
+    steps: ['<strong>Encoder</strong> squeezes input (e.g., 784 pixels) down to a tiny code (e.g., 16 numbers).', '<strong>Decoder</strong> tries to rebuild the original 784 pixels from those 16 numbers.', 'Loss = reconstruction error (how different output looks vs input).'],
+    subs: ['<strong>Standard AE</strong> — compresses normal data tightly.', '<strong>Denoising AE</strong> — feed noisy image, train to output clean image.', '<strong>Sparse AE</strong> — forces mostly-zero features (mechanistic interpretability).', '<strong>Variational AE (VAE)</strong> — smooth probability bottleneck to <em>generate new</em> data!'],
+    use: '<strong>Use for:</strong> <strong>Anomaly / Fraud detection</strong> (trained on normal data → fraud gives HUGE rebuild error!), noise removal, compression.',
+    svg: () => `<svg viewBox="0 0 760 175">
+      <rect x="26" y="26" width="110" height="110" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="81" y="72" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Input Data</text><text x="81" y="92" text-anchor="middle" fill="var(--muted)" font-size="10">784 pixels</text>
+      <polygon points="154,28 294,58 294,104 154,134" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.8"/><text x="220" y="85" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Encoder (Zip)</text>
+      <rect x="312" y="54" width="128" height="54" rx="8" fill="rgba(251,146,60,0.2)" stroke="#fb923c" stroke-width="2.2"/><text x="376" y="76" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">Bottleneck Code</text><text x="376" y="94" text-anchor="middle" fill="var(--text)" font-size="10">Only 16 numbers!</text>
+      <polygon points="458,58 598,28 598,134 458,104" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.8"/><text x="532" y="85" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">Decoder (Unzip)</text>
+      <rect x="616" y="26" width="118" height="110" rx="8" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="2"/><text x="675" y="72" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">Rebuilt Output</text><text x="675" y="92" text-anchor="middle" fill="var(--muted)" font-size="10">784 pixels</text>
+      <text x="380" y="160" text-anchor="middle" fill="var(--muted)" font-size="10.5">Low rebuild error = Normal · HUGE rebuild error = Anomaly / Fraud alert! 🚨</text>
+    </svg>`,
+  },
+  {
+    id: 'wd',
+    lbl: '8. Wide & Deep',
+    analogy: 'Pairing a <strong>strict rulebook</strong> ("people who buy printers buy ink") with a <strong>creative recommender</strong> ("try this similar brand you never bought").',
+    steps: ['<strong>Wide branch</strong> (simple linear model) memorizes exact feature pairs that happened often.', '<strong>Deep branch</strong> (embeddings + MLP) generalizes to brand-new, unseen combinations.', 'Add both scores together before the final Sigmoid/Softmax click prediction.'],
+    subs: ['<strong>Wide &amp; Deep (Google Play)</strong> — original memorization + generalization combo.', '<strong>DeepFM</strong> — replaces manual Wide crosses with automatic Factorization Machine.', '<strong>DCN-v2 (Deep &amp; Cross)</strong> — learned polynomial feature crosses for ads CTR.'],
+    use: '<strong>Use for:</strong> E-commerce recommendations, ad click-through rate (CTR), app store ranking.',
+    svg: () => `<svg viewBox="0 0 760 175">
+      <rect x="24" y="54" width="142" height="68" rx="8" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="1.8"/><text x="95" y="82" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">User + Item Data</text><text x="95" y="100" text-anchor="middle" fill="var(--muted)" font-size="9.5">History, Device, App</text>
+      <line x1="166" y1="72" x2="226" y2="48" stroke="#38bdf8" stroke-width="2.4"/>
+      <line x1="166" y1="104" x2="226" y2="128" stroke="#34d399" stroke-width="2.4"/>
+      <rect x="226" y="18" width="290" height="58" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="371" y="42" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">WIDE Branch (Linear — Memorize)</text><text x="371" y="61" text-anchor="middle" fill="var(--text)" font-size="10">"Bought printer + Saw ink" → High score</text>
+      <rect x="226" y="98" width="290" height="58" rx="8" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="2"/><text x="371" y="122" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">DEEP Branch (Embeddings + MLP — Generalize)</text><text x="371" y="141" text-anchor="middle" fill="var(--text)" font-size="10">Discovers similar apps never seen together</text>
+      <line x1="516" y1="48" x2="576" y2="82" stroke="#38bdf8" stroke-width="2.4"/>
+      <line x1="516" y1="128" x2="576" y2="94" stroke="#34d399" stroke-width="2.4"/>
+      <rect x="576" y="54" width="158" height="68" rx="10" fill="rgba(251,146,60,0.2)" stroke="#fb923c" stroke-width="2"/><text x="655" y="82" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">Sum + Sigmoid</text><text x="655" y="102" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">Click Prob: 23.4%</text>
+    </svg>`,
+  },
+  {
+    id: 'twotower',
+    lbl: '9. Two-Tower Retrieval',
+    analogy: 'Pre-computing a <strong>taste fingerprint</strong> for every YouTube video and every viewer separately so matching takes <strong>1 millisecond</strong> out of 100 million videos!',
+    steps: ['<strong>User Tower</strong> turns user profile + watch history into vector <code>u</code>.', '<strong>Item Tower</strong> turns video title + tags into vector <code>v</code> (pre-computed offline!).', 'Score match via fast dot product <code>u · v</code> using Approximate Nearest Neighbors (ANN).'],
+    subs: ['<strong>Two-Tower Dot Product</strong> — ultra-fast candidate retrieval (top 100 out of millions).', '<strong>Late Interaction (ColBERT)</strong> — richer token-level matching for text search.', '<strong>Two-Stage Funnel</strong> — Two-Tower retrieves top 100 → heavy Ranker (Wide &amp; Deep) picks top 10!'],
+    use: '<strong>Use for:</strong> YouTube, TikTok, Spotify, Amazon catalog search at massive scale.<br><strong>Why separate towers?</strong> Item vectors can be indexed once offline instead of re-running a big NN for every user.',
+    svg: () => `<svg viewBox="0 0 760 175">
+      <rect x="28" y="20" width="190" height="58" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="123" y="44" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">User Tower (Online)</text><text x="123" y="63" text-anchor="middle" fill="var(--muted)" font-size="10">Age, Watch History, Country</text>
+      <rect x="28" y="98" width="190" height="58" rx="8" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="2"/><text x="123" y="122" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">Item Tower (Offline)</text><text x="123" y="141" text-anchor="middle" fill="var(--muted)" font-size="10">Video Title, Tags, Duration</text>
+      <line x1="218" y1="49" x2="294" y2="49" stroke="#38bdf8" stroke-width="2.5"/><rect x="294" y="30" width="126" height="38" rx="7" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/><text x="357" y="53" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">Vector u (128-d)</text>
+      <line x1="218" y1="127" x2="294" y2="127" stroke="#34d399" stroke-width="2.5"/><rect x="294" y="108" width="126" height="38" rx="7" fill="rgba(52,211,153,0.14)" stroke="#34d399"/><text x="357" y="131" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">Vector v (128-d)</text>
+      <line x1="420" y1="49" x2="482" y2="86" stroke="#38bdf8" stroke-width="2.2"/>
+      <line x1="420" y1="127" x2="482" y2="90" stroke="#34d399" stroke-width="2.2"/>
+      <circle cx="520" cy="88" r="38" fill="rgba(251,146,60,0.2)" stroke="#fb923c" stroke-width="2.2"/><text x="520" y="84" text-anchor="middle" fill="#fb923c" font-size="12" font-weight="700">u · v</text><text x="520" y="102" text-anchor="middle" fill="var(--muted)" font-size="9.5">Dot Product</text>
+      <line x1="558" y1="88" x2="604" y2="88" stroke="#fb923c" stroke-width="2.5"/>
+      <rect x="604" y="58" width="134" height="60" rx="10" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="2"/><text x="671" y="83" text-anchor="middle" fill="#a78bfa" font-size="10.5" font-weight="700">Top 100 Videos</text><text x="671" y="102" text-anchor="middle" fill="var(--text)" font-size="10.5">in &lt; 2 ms (ANN!)</text>
+    </svg>`,
+  },
+  {
+    id: 'gnn',
+    lbl: '10. GNN (Graphs)',
+    analogy: '<strong>"You are the company you keep."</strong> Each person (node) collects updates from all directly connected friends (neighbors) to figure out who belongs to a group or fraud ring.',
+    steps: ['Represent data as <strong>Nodes</strong> (atoms, bank accounts) &amp; <strong>Edges</strong> (bonds, transfers).', '<strong>Message Passing:</strong> Each node gathers neighbor features and averages/weights them.', 'After 2–3 hops, each node knows its whole neighborhood structure!'],
+    subs: ['<strong>GCN (Graph Conv Net)</strong> — averages neighbor messages evenly.', '<strong>GraphSAGE</strong> — samples a fixed number of neighbors (scales to giant graphs).', '<strong>GAT (Graph Attention)</strong> — uses Attention weights to trust the most important neighbors!'],
+    use: '<strong>Use for:</strong> Drug discovery (molecule atoms), money-laundering / fraud rings, social friend suggestions, Google Maps traffic.',
+    svg: () => `<svg viewBox="0 0 760 175">
+      <line x1="190" y1="88" x2="88" y2="42" stroke="#38bdf8" stroke-width="2.4"/>
+      <line x1="190" y1="88" x2="96" y2="136" stroke="#34d399" stroke-width="2.4"/>
+      <line x1="190" y1="88" x2="310" y2="54" stroke="#fb923c" stroke-width="3"/>
+      <line x1="310" y1="54" x2="386" y2="124" stroke="#fb923c" stroke-width="2.4"/>
+      <circle cx="88" cy="42" r="24" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="2"/><text x="88" y="46" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">Acct B</text>
+      <circle cx="96" cy="136" r="24" fill="rgba(52,211,153,0.2)" stroke="#34d399" stroke-width="2"/><text x="96" y="140" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700">Acct C</text>
+      <circle cx="190" cy="88" r="30" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" stroke-width="2.4"/><text x="190" y="84" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">Acct A</text><text x="190" y="99" text-anchor="middle" fill="var(--muted)" font-size="8.5">(target)</text>
+      <circle cx="310" cy="54" r="24" fill="rgba(251,146,60,0.25)" stroke="#fb923c" stroke-width="2"/><text x="310" y="58" text-anchor="middle" fill="#fb923c" font-size="10" font-weight="700">Shell 1</text>
+      <circle cx="386" cy="124" r="24" fill="rgba(251,146,60,0.25)" stroke="#fb923c" stroke-width="2"/><text x="386" y="128" text-anchor="middle" fill="#fb923c" font-size="10" font-weight="700">Shell 2</text>
+      <text x="455" y="92" text-anchor="middle" fill="var(--muted)" font-size="16">→</text>
+      <rect x="490" y="34" width="244" height="106" rx="10" fill="rgba(251,146,60,0.16)" stroke="#fb923c" stroke-width="2"/>
+      <text x="612" y="60" text-anchor="middle" fill="#fb923c" font-size="11.5" font-weight="700">Message Passing Result</text>
+      <text x="612" y="83" text-anchor="middle" fill="var(--text)" font-size="10.5">Acct A collects clues from B, C &amp; Shell 1→2</text>
+      <text x="612" y="106" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">🚨 Flag: 91% Fraud Ring Link</text>
+      <text x="612" y="126" text-anchor="middle" fill="var(--muted)" font-size="9.5">(Invisible to row-by-row MLPs!)</text>
+    </svg>`,
+  },
 ];
 function renderNets() {
   document.getElementById('netTabs').innerHTML = NETS.map((n) => `<button type="button" class="seg-btn ${n.id === netId ? 'active' : ''}" data-id="${n.id}">${n.lbl}</button>`).join('');
   document.getElementById('netTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { netId = b.dataset.id; renderNets(); }));
   const cur = NETS.find((n) => n.id === netId);
   document.getElementById('netSvg').innerHTML = cur.svg();
-  document.getElementById('netCards').innerHTML = `<div class="card"><strong>${cur.lbl} — Plain-English Idea</strong><span>${cur.idea}</span></div><div class="card"><strong>Used Where</strong><span>${cur.where}</span></div>`;
+  document.getElementById('netCards').innerHTML = [
+    ['card why-card', `${cur.lbl} — Everyday Analogy`, cur.analogy],
+    ['card', 'How It Works (Step-by-Step)', `<ol class="sub-list">${cur.steps.map((s) => `<li>${s}</li>`).join('')}</ol>`],
+    ['card subtype-card', 'Key Subtypes & Variants', `<ul class="sub-list">${cur.subs.map((s) => `<li>${s}</li>`).join('')}</ul>`],
+    ['card warn-card', 'When to Use (and Watch Out)', cur.use],
+  ].map(([cls, h, body]) => `<div class="${cls}"><strong>${h}</strong><span>${body}</span></div>`).join('');
 }
 
 // --- 3. Frameworks Grid ---
@@ -396,20 +615,94 @@ function renderAttn() {
 }
 document.getElementById('attnTemp').addEventListener('input', renderAttn);
 
-// --- 5. Generative Models (Plain-English Analogies) ---
+// --- 5. Generative Models (Rich Visual Guides, Analogies & Subtypes) ---
 let genId = 'diffusion';
 const GENS = [
-  { id: 'gan', lbl: 'GAN: Forger vs Detective', svg: () => `<svg viewBox="0 0 380 120"><rect x="14" y="34" width="102" height="50" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/><text x="65" y="56" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">Art Forger (G)</text><text x="65" y="72" text-anchor="middle" fill="var(--muted)" font-size="9">Paints fake images</text><rect x="145" y="34" width="102" height="50" rx="6" fill="rgba(251,146,60,0.16)" stroke="#fb923c"/><text x="196" y="56" text-anchor="middle" fill="#fb923c" font-size="10.5" font-weight="700">Detective (D)</text><text x="196" y="72" text-anchor="middle" fill="var(--muted)" font-size="9">Catches fakes</text><rect x="276" y="34" width="90" height="50" rx="6" fill="rgba(52,211,153,0.16)" stroke="#34d399"/><text x="321" y="63" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Sharp Fake!</text></svg>`, cards: [['Everyday Analogy', 'An art forger competes against a detective until the fakes fool even experts.'], ['Real Use', 'Fast 1-step photo upscaling, face swap & CycleGAN style transfer.']] },
-  { id: 'vae', lbl: 'VAE: Smart Zipper', svg: () => `<svg viewBox="0 0 380 120"><rect x="14" y="34" width="94" height="50" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/><text x="61" y="56" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">Zip (Encoder)</text><text x="61" y="72" text-anchor="middle" fill="var(--muted)" font-size="9">Photo → Summary</text><rect x="134" y="34" width="112" height="50" rx="6" fill="rgba(251,146,60,0.16)" stroke="#fb923c"/><text x="190" y="63" text-anchor="middle" fill="#fb923c" font-size="10.5" font-weight="700">Smooth Blueprint</text><rect x="272" y="34" width="94" height="50" rx="6" fill="rgba(52,211,153,0.16)" stroke="#34d399"/><text x="319" y="56" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Unzip (Decoder)</text><text x="319" y="72" text-anchor="middle" fill="var(--muted)" font-size="9">New variation!</text></svg>`, cards: [['Everyday Analogy', 'Compresses a photo into a smooth recipe (mean + spread), then draws new variations.'], ['Real Use', 'Anomaly detection, drug molecule search, latent image interpolation.']] },
-  { id: 'flow', lbl: 'Flow: Reversible Sculptor', svg: () => `<svg viewBox="0 0 380 120"><rect x="14" y="34" width="84" height="50" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/><text x="56" y="63" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">Simple Clay</text><rect x="128" y="34" width="124" height="50" rx="6" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"/><text x="190" y="63" text-anchor="middle" fill="#a78bfa" font-size="10.5" font-weight="700">100% Reversible f↔f⁻¹</text><rect x="282" y="34" width="84" height="50" rx="6" fill="rgba(52,211,153,0.16)" stroke="#34d399"/><text x="324" y="63" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Complex Data</text></svg>`, cards: [['Everyday Analogy', 'Molds plain clay into a statue using only reversible moves so you can compute exact odds.'], ['Real Use', 'Exact probability density modeling, physics & audio synthesis.']] },
-  { id: 'diffusion', lbl: 'Diffusion: Clear TV Static', svg: () => `<svg viewBox="0 0 380 120"><rect x="14" y="34" width="84" height="50" rx="6" fill="rgba(251,146,60,0.16)" stroke="#fb923c"/><text x="56" y="63" text-anchor="middle" fill="#fb923c" font-size="10.5" font-weight="700">TV Static xₜ</text><rect x="128" y="34" width="124" height="50" rx="6" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"/><text x="190" y="63" text-anchor="middle" fill="#a78bfa" font-size="10.5" font-weight="700">Wipe Noise Step-by-Step</text><rect x="282" y="34" width="84" height="50" rx="6" fill="rgba(52,211,153,0.16)" stroke="#34d399"/><text x="324" y="63" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Crisp Photo x₀</text></svg>`, cards: [['Everyday Analogy', 'Starts from pure TV static snow and gently wipes away tiny specs of noise until an image appears!'], ['Real Use', 'Powers Midjourney, Stable Diffusion, Sora & modern image/video AI.']] },
+  {
+    id: 'gan',
+    lbl: 'GAN: Forger vs Detective',
+    analogy: 'An <strong>art forger (Generator)</strong> tries to paint realistic fake photos while a <strong>detective (Discriminator)</strong> tries to catch them. Both practice against each other until the fakes look real!',
+    steps: ['Start with random noise vector <code>z</code> (a random seed).', '<strong>Generator (G)</strong> paints a fake image from <code>z</code>.', '<strong>Discriminator (D)</strong> sees both Real photos &amp; Fake images and scores Real vs Fake.', 'Both get feedback: G gets better at fooling D; D gets better at spotting flaws!'],
+    subs: ['<strong>DCGAN</strong> — uses CNNs for crisp image generation.', '<strong>StyleGAN</strong> — ultra-realistic faces with style sliders.', '<strong>CycleGAN / Pix2Pix</strong> — turns sketches → photos or horses → zebras!'],
+    use: '<strong>Best for:</strong> Fast <strong>1-step</strong> image upscaling, face restoration &amp; style transfer.<br><strong>Watch out:</strong> Tricky to train (<em>mode collapse</em> — forger keeps drawing the same 1 face!).',
+    svg: () => `<svg viewBox="0 0 760 165">
+      <rect x="20" y="52" width="108" height="58" rx="8" fill="rgba(148,163,184,0.16)" stroke="var(--muted)" stroke-width="1.8"/><text x="74" y="76" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">Random Noise</text><text x="74" y="95" text-anchor="middle" fill="var(--muted)" font-size="9.5">Seed vector z</text>
+      <line x1="128" y1="81" x2="174" y2="81" stroke="#38bdf8" stroke-width="2.5"/>
+      <rect x="174" y="42" width="150" height="78" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="249" y="70" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Generator (Forger)</text><text x="249" y="90" text-anchor="middle" fill="var(--text)" font-size="10">Paints a fake image</text><text x="249" y="106" text-anchor="middle" fill="var(--muted)" font-size="9.5">Goal: fool the Detective</text>
+      <line x1="324" y1="81" x2="386" y2="81" stroke="#fb923c" stroke-width="2.5"/><text x="355" y="73" text-anchor="middle" fill="#fb923c" font-size="9.5" font-weight="700">Fake</text>
+      <rect x="386" y="16" width="146" height="36" rx="7" fill="rgba(52,211,153,0.16)" stroke="#34d399"/><text x="459" y="38" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Real Training Photos</text>
+      <line x1="459" y1="52" x2="459" y2="64" stroke="#34d399" stroke-width="2"/>
+      <rect x="386" y="64" width="166" height="62" rx="10" fill="rgba(251,146,60,0.16)" stroke="#fb923c" stroke-width="2"/><text x="469" y="90" text-anchor="middle" fill="#fb923c" font-size="11.5" font-weight="700">Discriminator (Detective)</text><text x="469" y="110" text-anchor="middle" fill="var(--text)" font-size="10">Real or Fake? (0–100%)</text>
+      <path d="M469,126 L469,150 L249,150 L249,120" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5,4"/>
+      <text x="359" y="145" text-anchor="middle" fill="#a78bfa" font-size="9.5" font-weight="700">← Feedback loop makes both sharper!</text>
+      <line x1="552" y1="95" x2="598" y2="95" stroke="#34d399" stroke-width="2.5"/>
+      <rect x="598" y="62" width="138" height="66" rx="10" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="2"/><text x="667" y="90" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">Realistic Output</text><text x="667" y="109" text-anchor="middle" fill="var(--text)" font-size="10">Fast 1-step generation!</text>
+    </svg>`,
+  },
+  {
+    id: 'vae',
+    lbl: 'VAE: Smart Zipper',
+    analogy: 'A <strong>smart photo zipper</strong>. Instead of memorizing one exact code per photo, it saves a smooth <em>range</em> (mean + spread) so you can unzip brand-new, slightly varied images!',
+    steps: ['<strong>Encoder</strong> compresses input photo into a <strong>mean (μ)</strong> and <strong>spread (σ)</strong>.', 'Sample a point <code>z = μ + σ·ε</code> from that smooth bell curve (the <em>reparameterization trick</em>).', '<strong>Decoder</strong> unzips <code>z</code> back into a full image.', 'Loss = <strong>Rebuild accurately</strong> + <strong>KL penalty</strong> (keep the map smooth!).'],
+    subs: ['<strong>Standard VAE</strong> — smooth continuous latent space for interpolation.', '<strong>β-VAE</strong> — disentangles separate knobs (smile, hair, lighting).', '<strong>VQ-VAE</strong> — discrete codebooks (used inside Stable Diffusion &amp; audio tokens!).'],
+    use: '<strong>Best for:</strong> Anomaly detection, drug molecule design, smooth morphing between 2 images, latent compression.<br><strong>Watch out:</strong> Plain VAEs can look slightly <em>blurrier</em> than Diffusion or GANs.',
+    svg: () => `<svg viewBox="0 0 760 165">
+      <rect x="20" y="42" width="122" height="80" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="81" y="76" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Input Photo</text><text x="81" y="96" text-anchor="middle" fill="var(--muted)" font-size="10">e.g. smiling face</text>
+      <polygon points="158,34 282,58 282,106 158,130" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.8"/><text x="218" y="86" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Encoder (Zip)</text>
+      <rect x="298" y="38" width="164" height="88" rx="10" fill="rgba(251,146,60,0.18)" stroke="#fb923c" stroke-width="2"/><text x="380" y="64" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">Smooth Latent Map</text><text x="380" y="86" text-anchor="middle" fill="var(--text)" font-size="10.5">Mean μ &amp; Spread σ</text><text x="380" y="106" text-anchor="middle" fill="var(--muted)" font-size="9.5">Pick nearby point z = μ + σ·ε</text>
+      <polygon points="478,58 602,34 602,130 478,106" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.8"/><text x="542" y="86" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">Decoder (Unzip)</text>
+      <rect x="618" y="42" width="122" height="80" rx="8" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="2"/><text x="679" y="76" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">New Variation</text><text x="679" y="96" text-anchor="middle" fill="var(--muted)" font-size="10">similar new face!</text>
+      <text x="380" y="152" text-anchor="middle" fill="var(--muted)" font-size="10.5">KL loss keeps the map smooth with NO gaps — so random points decode into believable images!</text>
+    </svg>`,
+  },
+  {
+    id: 'flow',
+    lbl: 'Flow: Reversible Sculptor',
+    analogy: 'Molding <strong>plain bell-curve clay</strong> into a detailed statue using ONLY <strong>100% undoable (reversible) moves</strong> — so you can always walk forward OR backward!',
+    steps: ['Start with a simple, easy distribution (standard Gaussian noise <code>z</code>).', 'Apply a chain of <strong>invertible math layers</strong> (<code>f₁, f₂, ..., fₖ</code>) to warp clay into data <code>x</code>.', 'Because every step is undoable, you compute the <strong>exact probability density</strong> of any image!'],
+    subs: ['<strong>RealNVP / Glow</strong> — coupling layers that are fast to invert.', '<strong>Neural ODE / Flow Matching</strong> — smooth continuous path (powers modern <strong>Flux &amp; SD3</strong>!).'],
+    use: '<strong>Best for:</strong> Exact probability scoring, physics simulations, speech audio &amp; modern <strong>Flow Matching</strong> image generators.<br><strong>Watch out:</strong> Invertible layers are stricter and need heavier compute than plain MLPs.',
+    svg: () => `<svg viewBox="0 0 760 165">
+      <rect x="24" y="42" width="144" height="80" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="96" y="76" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Simple Clay (z)</text><text x="96" y="96" text-anchor="middle" fill="var(--muted)" font-size="10">Standard Bell Curve</text>
+      <line x1="168" y1="68" x2="226" y2="68" stroke="#34d399" stroke-width="2.5"/><text x="197" y="60" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700">f(z) →</text>
+      <line x1="226" y1="96" x2="168" y2="96" stroke="#fb923c" stroke-width="2.5"/><text x="197" y="114" text-anchor="middle" fill="#fb923c" font-size="9.5" font-weight="700">← f⁻¹(x)</text>
+      <rect x="226" y="34" width="308" height="96" rx="10" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="2.2"/><text x="380" y="66" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="700">Chain of Reversible Layers (f₁ → f₂ → f₃)</text><text x="380" y="88" text-anchor="middle" fill="var(--text)" font-size="10.5">Every twist &amp; stretch can be undone with ZERO info lost</text><text x="380" y="110" text-anchor="middle" fill="var(--muted)" font-size="9.5">Tracks volume change via Jacobian determinant</text>
+      <line x1="534" y1="68" x2="592" y2="68" stroke="#34d399" stroke-width="2.5"/><text x="563" y="60" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700">Generate →</text>
+      <line x1="592" y1="96" x2="534" y2="96" stroke="#fb923c" stroke-width="2.5"/><text x="563" y="114" text-anchor="middle" fill="#fb923c" font-size="9.5" font-weight="700">← Exact Odds</text>
+      <rect x="592" y="42" width="144" height="80" rx="10" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="2"/><text x="664" y="76" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">Complex Data (x)</text><text x="664" y="96" text-anchor="middle" fill="var(--muted)" font-size="10">Image / Audio / Physics</text>
+      <text x="380" y="154" text-anchor="middle" fill="var(--muted)" font-size="10.5">Only generative family giving exact log-likelihood p(x) directly — no approximation needed!</text>
+    </svg>`,
+  },
+  {
+    id: 'diffusion',
+    lbl: 'Diffusion: Clear TV Static',
+    analogy: 'Starting with pure <strong>TV static snow</strong> and gently wiping away tiny specks of noise 20–50 times until a crystal-clear photo appears!',
+    steps: ['<strong>Training (Forward):</strong> Take a real photo and slowly add static noise over <code>T</code> steps until it is pure snow.', 'Train a neural net (<strong>U-Net / DiT</strong>) to <em>guess which noise was just added</em>.', '<strong>Generating (Reverse):</strong> Start from pure random snow + text prompt → subtract predicted noise step-by-step → crisp photo!'],
+    subs: ['<strong>DDPM</strong> — original slow 1000-step denoiser.', '<strong>DDIM / LCM</strong> — fast 4–25 step samplers.', '<strong>Latent Diffusion (Stable Diffusion)</strong> — denoises inside a tiny VAE zip code (10× faster!).', '<strong>DiT (Sora, SD3, Flux)</strong> — replaces U-Net with a Transformer backbone.'],
+    use: '<strong>Best for:</strong> Highest-quality image, art &amp; video generation (<strong>Midjourney, Stable Diffusion, Sora, Imagen</strong>).<br><strong>Watch out:</strong> Slower than GANs because it loops multiple denoising steps.',
+    svg: () => `<svg viewBox="0 0 760 165">
+      <rect x="20" y="34" width="142" height="82" rx="10" fill="rgba(251,146,60,0.18)" stroke="#fb923c" stroke-width="2"/><text x="91" y="64" text-anchor="middle" fill="#fb923c" font-size="11.5" font-weight="700">Step T: TV Static</text><text x="91" y="84" text-anchor="middle" fill="var(--text)" font-size="10">Pure random noise (xₜ)</text><text x="91" y="102" text-anchor="middle" fill="var(--muted)" font-size="9">░░░░▓▒░▓░▒</text>
+      <line x1="162" y1="75" x2="206" y2="75" stroke="#a78bfa" stroke-width="2.5"/>
+      <rect x="206" y="34" width="150" height="82" rx="10" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="2"/><text x="281" y="64" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Denoise Step t−1</text><text x="281" y="84" text-anchor="middle" fill="var(--text)" font-size="10">Rough shapes emerge</text><text x="281" y="102" text-anchor="middle" fill="var(--muted)" font-size="9">"A cat wearing sunglasses"</text>
+      <line x1="356" y1="75" x2="400" y2="75" stroke="#38bdf8" stroke-width="2.5"/>
+      <rect x="400" y="34" width="154" height="82" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="477" y="64" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Repeat 20–50× Steps</text><text x="477" y="84" text-anchor="middle" fill="var(--text)" font-size="10">U-Net / DiT removes</text><text x="477" y="102" text-anchor="middle" fill="var(--muted)" font-size="9">tiny noise specks each loop</text>
+      <line x1="554" y1="75" x2="598" y2="75" stroke="#34d399" stroke-width="2.5"/>
+      <rect x="598" y="34" width="142" height="82" rx="10" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="2"/><text x="669" y="64" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">Step 0: Crisp x₀</text><text x="669" y="84" text-anchor="middle" fill="var(--text)" font-size="10">Sharp Final Photo!</text><text x="669" y="102" text-anchor="middle" fill="var(--muted)" font-size="9">🐱🕶️ HD Output</text>
+      <text x="380" y="146" text-anchor="middle" fill="var(--muted)" font-size="10.5">Think of a sculptor brushing away dust little by little — way easier than painting a whole photo in 1 shot!</text>
+    </svg>`,
+  },
 ];
 function renderGen() {
   document.getElementById('genTabs').innerHTML = GENS.map((g) => `<button type="button" class="seg-btn ${g.id === genId ? 'active' : ''}" data-id="${g.id}">${g.lbl}</button>`).join('');
   document.getElementById('genTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { genId = b.dataset.id; renderGen(); }));
   const cur = GENS.find((g) => g.id === genId);
   document.getElementById('genSvg').innerHTML = cur.svg();
-  document.getElementById('genCards').innerHTML = cur.cards.map(([k, v]) => `<div class="card"><strong>${k}</strong><span>${v}</span></div>`).join('');
+  document.getElementById('genCards').innerHTML = [
+    ['card why-card', `${cur.lbl} — Everyday Analogy`, cur.analogy],
+    ['card', 'How It Works (Step-by-Step)', `<ol class="sub-list">${cur.steps.map((s) => `<li>${s}</li>`).join('')}</ol>`],
+    ['card subtype-card', 'Key Subtypes & Variants', `<ul class="sub-list">${cur.subs.map((s) => `<li>${s}</li>`).join('')}</ul>`],
+    ['card warn-card', 'Best For & Watch Out', cur.use],
+  ].map(([cls, h, body]) => `<div class="${cls}"><strong>${h}</strong><span>${body}</span></div>`).join('');
 }
 
 // --- 6. Curriculum Modules & gcp-ml-hands-on Bridge ---
