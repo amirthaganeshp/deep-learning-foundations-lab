@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261220b">
+  <link rel="stylesheet" href="style.css?v=20261220c">
   <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
 </head>
 <body>
@@ -35,23 +35,55 @@
         Start from <strong>how 1 neuron works</strong> (<code>x · w + b → activation → loss → backprop</code>), play with <strong>Regression vs Classification</strong> live, explore <strong>all 10 Neural Network architectures</strong> visually, compare <strong>PyTorch / TensorFlow / JAX</strong>, and demystify <strong>Attention &amp; Generative AI</strong> with everyday analogies.
       </p>
       <div class="chap-pills">
-        <a href="#chCore">0. Core Building Blocks</a>
+        <a href="#chCore">0. Core Building Blocks (Why &amp; Subtypes)</a>
+        <a href="#chFbGd">0B. Forward / Backprop &amp; Gradient Descent</a>
         <a href="#chSingle">1. Single-Layer Net (Reg vs Class)</a>
+        <a href="#chProd">1B. Generalization, Transfer &amp; Tooling</a>
         <a href="#chNets">2. All 10 Neural Net Types</a>
-        <a href="#chFrameworks">3. Frameworks (PyTorch/TF/JAX)</a>
-        <a href="#chAttn">4. Attention Spotlight &amp; Activations</a>
-        <a href="#chGen">5. Generative AI (Plain English)</a>
+        <a href="#chFrameworks">3. Frameworks</a>
+        <a href="#chAttn">4. Attention &amp; Activations</a>
+        <a href="#chGen">5. Generative AI</a>
         <a href="#chMods">6. Guides &amp; Cloud Bridge</a>
       </div>
     </section>
 
     <section id="chCore" class="panel section">
       <div class="sec-head">
-        <h2>0. Core Building Blocks: How Every Neural Network Learns</h2>
-        <p>Follow one complete training loop left-to-right (<strong>Forward Pass</strong>) then right-to-left (<strong>Backpropagation</strong>).</p>
+        <h2>0. Core Building Blocks: What Each Term Means, <em>Why</em> We Need It &amp; Subtypes</h2>
+        <p>Click any building block below to inspect its plain-English definition, why neural nets fail without it, and every major subtype.</p>
       </div>
       <div id="coreLoopSvg" class="chart-wrap" style="margin-bottom:12px;"></div>
-      <div id="coreCards" class="card-grid"></div>
+      <div id="coreTabs" class="seg-buttons" style="margin-bottom:10px;"></div>
+      <div id="coreDetail" class="card-grid-3" style="margin-bottom:12px;"></div>
+      <div id="coreCards" class="card-grid-3"></div>
+    </section>
+
+    <section id="chFbGd" class="section two-col">
+      <div class="panel">
+        <div class="sec-head">
+          <h2>0B-1. Forward vs Backpropagation (Worked Example)</h2>
+          <p>Step through one real neuron (<code>x=2.0, y=3.0, w=0.5, b=0.0, η=0.1</code>) to see Forward guesses (blue) vs Backward blame (orange).</p>
+        </div>
+        <div id="fbTabs" class="seg-buttons" style="margin-bottom:10px;"></div>
+        <div id="fbSvg" class="chart-wrap" style="margin-bottom:10px;"></div>
+        <div id="fbCards" class="card-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-head">
+          <h2>0B-2. What Is Gradient Descent? (Live Hill &amp; Optimizers)</h2>
+          <p>Imagine standing blindfolded on a bowl-shaped Loss curve <code>L(w) = (w − 3)²</code>. Feel the slope and step downhill! Compare <strong>SGD, Momentum, RMSProp &amp; Adam</strong>.</p>
+        </div>
+        <div id="gdOptTabs" class="seg-buttons" style="margin-bottom:8px;"></div>
+        <div class="inline-controls">
+          <label>Learning Rate (η): <strong id="gdLrVal">0.20</strong> <input id="gdLr" type="range" min="0.05" max="0.95" step="0.05" value="0.20"></label>
+          <button id="gdStepBtn" type="button" class="mini-btn">Take 1 Step ↓</button>
+          <button id="gdRunBtn" type="button" class="mini-btn">Run 6 Steps</button>
+          <button id="gdResetBtn" type="button" class="mini-btn secondary">Reset</button>
+        </div>
+        <div id="gdSvg" class="chart-wrap" style="margin-bottom:8px;"></div>
+        <div id="gdMeta" class="meta-bar"></div>
+      </div>
     </section>
 
     <section id="chSingle" class="panel section">
@@ -81,6 +113,35 @@
         <div id="slSvg" class="chart-wrap"></div>
         <div id="slSummary" class="card-grid"></div>
       </div>
+    </section>
+
+    <section id="chProd" class="panel section">
+      <div class="sec-head">
+        <h2>1B. Generalization, Transfer Learning &amp; Modern Tooling</h2>
+        <p>Three real-world pillars that turn a textbook neuron into a reliable production model.</p>
+      </div>
+      <div class="two-col" style="margin-bottom:12px;">
+        <div class="card">
+          <strong>Generalization &amp; Bias–Variance Tradeoff</strong>
+          <p style="margin:4px 0 8px;color:var(--muted);">Slide model complexity to watch <em>Underfitting</em> → <em>Sweet Spot</em> → <em>Overfitting</em>.</p>
+          <div class="inline-controls">
+            <label>Complexity: <strong id="bvLabel">Just Right</strong> <input id="bvSlider" type="range" min="1" max="10" step="1" value="5"></label>
+          </div>
+          <div id="bvSvg" class="chart-wrap" style="margin-bottom:8px;"></div>
+          <div id="bvMeta" class="meta-bar"></div>
+        </div>
+        <div class="card">
+          <strong>Transfer Learning (Reuse Pre-Trained Brains)</strong>
+          <p style="margin:4px 0 8px;color:var(--muted);">Fine-tune a pre-trained model when you have <strong>limited labels</strong> or <strong>limited GPU time</strong>.</p>
+          <div id="tlSvg" class="chart-wrap" style="margin-bottom:8px;"></div>
+          <ul class="sub-list">
+            <li><strong>Step 1:</strong> Download a model already trained on millions of images/words.</li>
+            <li><strong>Step 2:</strong> <em>Freeze</em> its early layers (edges, shapes, grammar).</li>
+            <li><strong>Step 3:</strong> Replace &amp; train only the small top head on your data.</li>
+          </ul>
+        </div>
+      </div>
+      <div id="prodCards" class="card-grid-3"></div>
     </section>
 
     <section id="chNets" class="panel section">
@@ -157,6 +218,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/deep-learning-foundations-lab" target="_blank" rel="noopener">deep-learning-foundations-lab</a> · Companion to <a href="https://github.com/amirthaganeshp/gcp-ml-hands-on" target="_blank" rel="noopener">gcp-ml-hands-on</a></span>
   </footer>
-  <script src="app.js?v=20261220b" defer></script>
+  <script src="app.js?v=20261220c" defer></script>
 </body>
 </html>
