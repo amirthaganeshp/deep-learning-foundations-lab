@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Learning Foundations Lab | Bishop Ch. 1–20 &amp; gcp-ml-hands-on</title>
+  <meta name="description" content="Interactive visual lab for Deep Learning: Activations & Derivatives, Transformer Self-Attention, CNN 2D Convolution & IoU, GNNs, Sampling, VAEs, GANs, Flows & Diffusion.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261220">
+  <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand-group">
+        <a class="back-link" href="https://amirthaganeshp.github.io/">← Portfolio</a>
+        <span class="sep">/</span>
+        <span class="brand-title">Deep Learning Foundations Lab</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn-outline" href="https://github.com/amirthaganeshp/gcp-ml-hands-on" target="_blank" rel="noopener">gcp-ml-hands-on ↗</a>
+        <a class="btn-outline" href="https://github.com/amirthaganeshp/deep-learning-foundations-lab" target="_blank" rel="noopener">GitHub Repo →</a>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Bishop Ch. 1–20 · Backprop · CNNs &amp; GNNs · Transformers · GANs · Flows · VAEs · Diffusion</p>
+      <h1>Deep Learning Foundations Lab</h1>
+      <p class="lead">
+        Interactive visual companion spanning <strong>Bishop &amp; Bishop’s 20 chapters</strong> — from <strong>Entropy, KL &amp; Backprop</strong> to <strong>Self-Attention, CNNs, GNNs &amp; Diffusion Models</strong> — bridged directly to your cloud training repo <strong><code>gcp-ml-hands-on</code></strong>.
+      </p>
+      <div class="chap-pills">
+        <a href="#chMap">0. 20-Chapter Roadmap</a>
+        <a href="#chAct">1. Activations &amp; Derivatives</a>
+        <a href="#chAttn">2. Self-Attention Heatmap</a>
+        <a href="#chCnn">3. CNN Filter &amp; IoU Lab</a>
+        <a href="#chGen">4. Generative Models (GAN/VAE/Flow/Diffusion)</a>
+        <a href="#chMods">5. Modules &amp; Cloud Bridge</a>
+      </div>
+    </section>
+
+    <section id="chMap" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>0. Complete 20-Chapter Deep Learning Roadmap</h2>
+          <p>Select a track to see exact chapters, core equations, architectures, and matching <code>gcp-ml-hands-on</code> folder links.</p>
+        </div>
+        <div id="mapTabs" class="seg-buttons"></div>
+      </div>
+      <div id="mapCards" class="card-grid"></div>
+    </section>
+
+    <section class="section two-col">
+      <div id="chAct" class="panel">
+        <div class="sec-head row-between">
+          <div>
+            <h2>1. Activation Functions &amp; Derivatives (<code>f(x)</code> &amp; <code>f'(x)</code>)</h2>
+            <p>Blue = Activation <code>f(x)</code> · Orange = Derivative <code>f'(x)</code> (watch vanishing gradients on Sigmoid/Tanh!).</p>
+          </div>
+          <div id="actTabs" class="seg-buttons"></div>
+        </div>
+        <div id="actSvg" class="chart-wrap"></div>
+        <div id="actMeta" class="meta-bar"></div>
+      </div>
+
+      <div id="chAttn" class="panel">
+        <div class="sec-head">
+          <h2>2. Transformer Scaled Dot-Product Attention</h2>
+          <p>Adjust <strong>Softmax Temperature</strong> to sharpen or flatten token-to-token attention weights.</p>
+        </div>
+        <div class="inline-controls">
+          <label>Temperature τ: <strong id="attnTempVal">1.0</strong> <input id="attnTemp" type="range" min="0.4" max="2.5" step="0.1" value="1.0"></label>
+        </div>
+        <div id="attnSvg" class="chart-wrap"></div>
+        <div id="attnMeta" class="meta-bar"></div>
+      </div>
+    </section>
+
+    <section id="chCnn" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>3. CNN 2D Convolution Filter &amp; Object-Detection IoU</h2>
+          <p>Switch 3×3 filter kernels over a vertical-edge image to compute the live feature map, or slide Bounding Box offset for IoU.</p>
+        </div>
+        <div id="cnnTabs" class="seg-buttons"></div>
+      </div>
+      <div class="two-col">
+        <div id="cnnSvg" class="chart-wrap"></div>
+        <div class="panel" style="background:var(--surface-2);">
+          <div class="inline-controls">
+            <label>Predicted Box Shift (Δx): <strong id="iouShiftVal">0.5</strong> <input id="iouShift" type="range" min="0" max="2.4" step="0.1" value="0.5"></label>
+          </div>
+          <div id="iouSvg" class="chart-wrap"></div>
+          <div id="iouMeta" class="meta-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="chGen" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>4. Modern Deep Generative Models Comparison (Ch. 17–20)</h2>
+          <p>Compare GANs, Normalizing Flows, VAEs, and Diffusion Models (DDPM / Score Matching / CFG).</p>
+        </div>
+        <div id="genTabs" class="seg-buttons"></div>
+      </div>
+      <div class="two-col">
+        <div id="genSvg" class="chart-wrap"></div>
+        <div id="genCards" class="card-grid"></div>
+      </div>
+    </section>
+
+    <section id="chMods" class="section panel">
+      <div class="sec-head">
+        <h2>5. Curriculum Modules &amp; <code>gcp-ml-hands-on</code> Production Bridge</h2>
+        <p>Study the math &amp; concepts here, then run Vertex AI / KFP v2 / TF-PyTorch-JAX pipelines inside <code>gcp-ml-hands-on</code>.</p>
+      </div>
+      <div id="modGrid" class="card-grid"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Built from <a href="https://github.com/amirthaganeshp/deep-learning-foundations-lab" target="_blank" rel="noopener">deep-learning-foundations-lab</a> · Companion to <a href="https://github.com/amirthaganeshp/gcp-ml-hands-on" target="_blank" rel="noopener">gcp-ml-hands-on</a></span>
+  </footer>
+  <script src="app.js?v=20261220" defer></script>
+</body>
+</html>

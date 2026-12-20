@@ -1,0 +1,27 @@
+[project]
+name = "deep-learning-foundations-lab"
+version = "0.1.0"
+description = "Visual Deep Learning Handbook & Interactive Lab covering Bishop's 20 chapters (Foundations, Backprop, CNNs, Transformers, GNNs, Sampling, Latent Models, GANs, Flows, VAEs & Diffusion) bridged to gcp-ml-hands-on."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
