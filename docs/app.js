@@ -183,6 +183,18 @@ document.getElementById('gdStepBtn').addEventListener('click', gdTakeStep);
 document.getElementById('gdRunBtn').addEventListener('click', () => { for (let i = 0; i < 6; i++) gdTakeStep(); });
 document.getElementById('gdResetBtn').addEventListener('click', gdReset);
 
+document.getElementById('gdCheatTable').innerHTML = `
+<table class="cheat-table">
+  <thead><tr><th>Optimizer</th><th>Analogy / Core Idea</th><th>Speed</th><th>Memory</th><th>When to Use</th></tr></thead>
+  <tbody>
+    <tr><td><strong>SGD</strong></td><td>Hiker stepping opposite current slope (<code>w ← w−η·g</code>)</td><td>Slow</td><td>Lowest</td><td>Simple baselines, learning</td></tr>
+    <tr><td><strong>Momentum</strong></td><td>Bowling ball velocity (<code>v=βv+g</code>)</td><td>Med–Fast</td><td>Low</td><td><strong>CNNs / Vision</strong> (w/ LR schedule)</td></tr>
+    <tr><td><strong>RMSProp</strong></td><td>Smart shoes shrinking steep steps (<code>η/√s</code>)</td><td>Fast</td><td>Medium</td><td><strong>RNNs / LSTMs</strong>, RL</td></tr>
+    <tr><td><strong>Adam</strong></td><td><strong>Momentum + RMSProp</strong> combined!</td><td>Very Fast</td><td>Higher</td><td><strong>#1 default choice</strong> for most DL</td></tr>
+    <tr><td><strong>AdamW</strong></td><td>Adam + clean decoupled Weight Decay</td><td>Very Fast</td><td>Higher</td><td><strong>Transformers, LLMs &amp; ViT</strong></td></tr>
+  </tbody>
+</table>`;
+
 // --- 1. Live Single-Layer Neural Net Simulator (Regression vs Classification) ---
 let slTask = 'reg';
 const SL_TASKS = [
@@ -247,7 +259,7 @@ function renderSingle() {
     <svg viewBox="0 0 390 165">
       <line x1="78" y1="44" x2="188" y2="82" stroke="#38bdf8" stroke-width="2.5"/><text x="122" y="52" fill="#38bdf8" font-size="10.5">× ${w1.toFixed(1)}</text>
       <line x1="78" y1="120" x2="188" y2="82" stroke="#34d399" stroke-width="2.5"/><text x="122" y="114" fill="#34d399" font-size="10.5">× ${w2.toFixed(1)}</text>
-      <line x1="220" y1="82" x2="296" y2="82" stroke="#fb923c" stroke-width="2.5"/>
+      <line x1="234" y1="82" x2="296" y2="82" stroke="#fb923c" stroke-width="2.5"/>
       <circle cx="56" cy="44" r="22" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/><text x="56" y="40" text-anchor="middle" fill="var(--muted)" font-size="9">x₁</text><text x="56" y="52" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">${x1.toFixed(1)}</text>
       <circle cx="56" cy="120" r="22" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="2"/><text x="56" y="116" text-anchor="middle" fill="var(--muted)" font-size="9">x₂</text><text x="56" y="128" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">${x2.toFixed(1)}</text>
       <circle cx="204" cy="82" r="30" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="2.2"/><text x="204" y="76" text-anchor="middle" fill="#a78bfa" font-size="9.5">Σ + b (${b.toFixed(1)})</text><text x="204" y="92" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">z=${z.toFixed(2)}</text>
@@ -260,6 +272,53 @@ function renderSingle() {
   ].map(([k, v]) => `<div class="card"><strong>${k}</strong><span>${v}</span></div>`).join('');
 }
 ['slX1', 'slW1', 'slX2', 'slW2', 'slB', 'slAct'].forEach((id) => document.getElementById(id).addEventListener('input', renderSingle));
+
+// --- 1A. Nonlinear 2-Layer Example (Hidden Layer Solving XOR) ---
+let xorIdx = 1;
+const XOR_CASES = [
+  { id: 0, x1: 0, x2: 0, y: 0 },
+  { id: 1, x1: 0, x2: 1, y: 1 },
+  { id: 2, x1: 1, x2: 0, y: 1 },
+  { id: 3, x1: 1, x2: 1, y: 0 },
+];
+function renderXor() {
+  document.getElementById('xorTabs').innerHTML = XOR_CASES.map((c) => `<button type="button" class="seg-btn ${c.id === xorIdx ? 'active' : ''}" data-id="${c.id}">(${c.x1}, ${c.x2}) → ${c.y}</button>`).join('');
+  document.getElementById('xorTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { xorIdx = Number(b.dataset.id); renderXor(); }));
+  const { x1, x2, y } = XOR_CASES[xorIdx];
+  const z1 = x1 + x2;
+  const h1 = Math.max(0, z1);
+  const z2 = x1 + x2 - 1;
+  const h2 = Math.max(0, z2);
+  const yHat = h1 - 2 * h2;
+  document.getElementById('xorSvg').innerHTML = `
+  <svg viewBox="0 0 760 165">
+    <text x="86" y="20" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Input Layer</text>
+    <text x="308" y="20" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">Hidden Layer (ReLU)</text>
+    <text x="530" y="20" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">Output Neuron</text>
+    <line x1="138" y1="54" x2="232" y2="54" stroke="#38bdf8" stroke-width="2.2"/><text x="184" y="47" text-anchor="middle" fill="#38bdf8" font-size="9.5">×1</text>
+    <line x1="138" y1="118" x2="232" y2="54" stroke="#38bdf8" stroke-width="1.8" opacity="0.7"/>
+    <line x1="138" y1="54" x2="232" y2="118" stroke="#34d399" stroke-width="1.8" opacity="0.7"/>
+    <line x1="138" y1="118" x2="232" y2="118" stroke="#34d399" stroke-width="2.2"/><text x="184" y="132" text-anchor="middle" fill="#34d399" font-size="9.5">×1</text>
+    <line x1="384" y1="54" x2="462" y2="86" stroke="#38bdf8" stroke-width="2.4"/><text x="424" y="61" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">× (+1)</text>
+    <line x1="384" y1="118" x2="462" y2="86" stroke="#fb923c" stroke-width="2.4"/><text x="424" y="114" text-anchor="middle" fill="#fb923c" font-size="10" font-weight="700">× (−2)</text>
+    <rect x="34" y="34" width="104" height="40" rx="8" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/><text x="86" y="58" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">x₁ = ${x1}</text>
+    <rect x="34" y="98" width="104" height="40" rx="8" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/><text x="86" y="122" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">x₂ = ${x2}</text>
+    <rect x="232" y="30" width="152" height="48" rx="9" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="2"/><text x="308" y="49" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700">h₁ = ReLU(${x1}+${x2})</text><text x="308" y="68" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">h₁ = ${h1}</text>
+    <rect x="232" y="94" width="152" height="48" rx="9" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="2"/><text x="308" y="113" text-anchor="middle" fill="#a78bfa" font-size="9.5" font-weight="700">h₂ = ReLU(${x1}+${x2}−1)</text><text x="308" y="132" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">h₂ = ${h2}</text>
+    <rect x="462" y="54" width="136" height="64" rx="10" fill="rgba(251,146,60,0.18)" stroke="#fb923c" stroke-width="2"/><text x="530" y="77" text-anchor="middle" fill="#fb923c" font-size="9.5" font-weight="700">ŷ = ${h1} − 2(${h2})</text><text x="530" y="100" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">ŷ = ${yHat} (Target ${y}) ✅</text>
+    <rect x="622" y="34" width="118" height="104" rx="8" fill="rgba(15,23,42,0.32)" stroke="var(--border)"/>
+    <text x="681" y="52" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700">XOR Truth Plot</text>
+    <circle cx="652" cy="116" r="7" fill="${x1 === 0 && x2 === 0 ? '#fb923c' : '#94a3b8'}"/><text x="652" y="131" text-anchor="middle" fill="var(--muted)" font-size="8.5">(0,0)=0</text>
+    <circle cx="652" cy="74" r="7" fill="${x1 === 0 && x2 === 1 ? '#fb923c' : '#38bdf8'}"/><text x="652" y="65" text-anchor="middle" fill="#38bdf8" font-size="8.5">(0,1)=1</text>
+    <circle cx="710" cy="116" r="7" fill="${x1 === 1 && x2 === 0 ? '#fb923c' : '#38bdf8'}"/><text x="710" y="131" text-anchor="middle" fill="#38bdf8" font-size="8.5">(1,0)=1</text>
+    <circle cx="710" cy="74" r="7" fill="${x1 === 1 && x2 === 1 ? '#fb923c' : '#94a3b8'}"/><text x="710" y="65" text-anchor="middle" fill="var(--muted)" font-size="8.5">(1,1)=0</text>
+  </svg>`;
+  document.getElementById('xorCards').innerHTML = [
+    ['card warn-card', 'Why 1 Layer Fails', 'Diagonal blue dots <code>(0,1),(1,0)</code> and gray dots <code>(0,0),(1,1)</code> <strong>cannot</strong> be split by any single straight line!'],
+    ['card why-card', 'What the Hidden Layer Did', `<code>h₁=${h1}</code> turns ON when <em>at least one</em> input is 1. <code>h₂=${h2}</code> turns ON only when <em>both</em> are 1 (so <code>−2·h₂</code> cancels it!).`],
+    ['card subtype-card', 'Key Takeaway', 'Adding <strong>1 Hidden Layer + ReLU</strong> lets the network combine simple lines into curved/nonlinear logic.'],
+  ].map(([cls, h, body]) => `<div class="${cls}"><strong>${h}</strong><span>${body}</span></div>`).join('');
+}
 
 // --- 1B. Generalization (Bias-Variance), Transfer Learning & Tooling ---
 function renderBv() {
@@ -311,6 +370,43 @@ document.getElementById('prodCards').innerHTML = [
   ['subtype-card', 'When to Use Transfer Learning', '<ul class="sub-list"><li>You have <strong>small labeled datasets</strong>.</li><li>Limited <strong>GPU budget or time</strong>.</li><li>Start from ImageNet/BERT/Llama weights, freeze early layers, fine-tune the head.</li></ul>'],
   ['warn-card', 'Modern Workflow Tooling', '<ul class="sub-list"><li><strong>PyTorch</strong> (research &amp; LLMs), <strong>TensorFlow/Keras</strong> (production/mobile), <strong>JAX</strong> (TPU speed).</li><li><strong>GPU Notebooks:</strong> Google Colab, Kaggle, Vertex AI Workbench, Jupyter + CUDA.</li></ul>'],
 ].map(([cls, h, body]) => `<div class="card ${cls}"><strong>${h}</strong><span>${body}</span></div>`).join('');
+
+// Normalization SVG (Raw skewed bars vs Normalized balanced bars)
+document.getElementById('normSvg').innerHTML = `
+<svg viewBox="0 0 410 120">
+  <text x="95" y="18" text-anchor="middle" fill="#fb923c" font-size="10.5" font-weight="700">Before (Raw Unscaled)</text>
+  <rect x="28" y="28" width="145" height="22" rx="4" fill="#fb923c" opacity="0.8"/><text x="34" y="43" fill="#0f172a" font-size="9.5" font-weight="700">Salary: $100,000</text>
+  <rect x="28" y="60" width="12" height="22" rx="3" fill="#38bdf8"/><text x="46" y="75" fill="var(--text)" font-size="9.5">Age: 30 (tiny!)</text>
+  <text x="206" y="62" text-anchor="middle" fill="var(--muted)" font-size="16">→</text>
+  <text x="315" y="18" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">After (Mean 0, Std 1)</text>
+  <rect x="238" y="28" width="110" height="22" rx="4" fill="#34d399" opacity="0.85"/><text x="244" y="43" fill="#0f172a" font-size="9.5" font-weight="700">Salary: +0.8</text>
+  <rect x="238" y="60" width="98" height="22" rx="4" fill="#38bdf8" opacity="0.85"/><text x="244" y="75" fill="#0f172a" font-size="9.5" font-weight="700">Age: +0.6</text>
+  <text x="205" y="106" text-anchor="middle" fill="var(--muted)" font-size="9.5">Balanced features = smoother, 3× faster Gradient Descent!</text>
+</svg>`;
+
+// Interactive Dropout Simulator
+let dropped = [false, true, false, false, true, false];
+function renderDrop(isTest) {
+  const activeCount = dropped.filter((d) => !d).length;
+  const nodes = [0, 1, 2, 3, 4, 5].map((i) => {
+    const x = 44 + i * 64;
+    const off = !isTest && dropped[i];
+    return `
+      <circle cx="${x}" cy="50" r="20" fill="${off ? 'rgba(148,163,184,0.12)' : 'rgba(56,189,248,0.22)'}" stroke="${off ? 'var(--muted)' : '#38bdf8'}" stroke-width="2" ${off ? 'stroke-dasharray="4,3"' : ''}/>
+      <text x="${x}" y="54" text-anchor="middle" fill="${off ? 'var(--muted)' : 'var(--text)'}" font-size="10.5" font-weight="700">${off ? 'OFF' : 'N' + (i + 1)}</text>`;
+  }).join('');
+  document.getElementById('dropSvg').innerHTML = `<svg viewBox="0 0 410 100">${nodes}<text x="205" y="90" text-anchor="middle" fill="${isTest ? '#34d399' : '#fb923c'}" font-size="10" font-weight="700">${isTest ? 'Inference Mode: ALL 6 neurons active (scaled outputs)' : `Training Step (Dropout p=0.33): ${activeCount}/6 active · ${6 - activeCount} randomly silenced`}</text></svg>`;
+  document.getElementById('dropMeta').innerHTML = isTest
+    ? '<strong>Testing / Production:</strong> Dropout is turned OFF so all 6 neurons contribute their full learned knowledge.'
+    : '<strong>Training:</strong> Silencing random neurons each step forces every neuron to learn useful patterns — prevents overfitting!';
+}
+document.getElementById('dropBtn').addEventListener('click', () => {
+  dropped = [0, 1, 2, 3, 4, 5].map(() => Math.random() < 0.35);
+  if (dropped.every((d) => d)) dropped[0] = false;
+  if (dropped.every((d) => !d)) dropped[1] = true;
+  renderDrop(false);
+});
+document.getElementById('dropTestBtn').addEventListener('click', () => renderDrop(true));
 
 // --- 2. All 10 Neural Network Categories (Rich Real-World Visuals & Subtypes) ---
 let netId = 'perceptron';
@@ -724,7 +820,9 @@ renderCore();
 renderFb();
 renderGd();
 renderSingle();
+renderXor();
 renderBv();
+renderDrop(false);
 renderNets();
 renderAct();
 renderAttn();

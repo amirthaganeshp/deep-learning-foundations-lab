@@ -54,15 +54,17 @@ Inputs (x₁, x₂) ──(× weights w₁, w₂)──► (+) + bias b ──�
 - **Gradient Descent (the "Stepper"):** Imagine standing blindfolded on a foggy hill (the Loss curve). You feel the slope under your feet (**gradient**) and take a small step **downhill** (`w_new = w_old − η × gradient`). The step size `η` is the **learning rate**.
 - **Why we need both:** Forward pass makes a guess, Loss scores the mistake, Backprop calculates *which direction* fixes each weight, and Gradient Descent takes the step.
 
-| Optimizer Subtype | How It Works (Plain English) | Pros / Watch Out |
-|---|---|---|
-| **Batch Gradient Descent** | Computes gradient using **all** training rows before 1 step | Very smooth, but far too slow for huge datasets |
-| **SGD (Stochastic GD)** | Updates after just **1 random row** at a time | Fast & noisy (helps escape shallow traps), but zig-zags |
-| **Mini-Batch SGD** | Updates after a small batch (e.g., **32–256 rows**) | Sweet spot for GPUs — used everywhere |
-| **SGD + Momentum** | Remembers past direction like a heavy bowling ball rolling downhill | Smooths zig-zagging and speeds through flat valleys |
-| **RMSProp** | Shrinks steps for steep/noisy weights and boosts gentle ones | Great for RNNs and non-stationary losses |
-| **Adam** | Combines **Momentum** + **RMSProp** (per-weight adaptive steps) | **#1 default optimizer** for most Deep Learning |
-| **AdamW** | Adam with **decoupled Weight Decay** (cleaner regularization) | **Standard for Transformers & LLMs** |
+| Optimizer Subtype | Analogy & Formula Intuition | Speed | Memory | Best Used For |
+|---|---|---|---|---|
+| **Batch Gradient Descent** | Wait to measure **every** row in the entire dataset before 1 step | Very Slow | Low | Tiny datasets only |
+| **SGD (Stochastic GD)** | Blindfolded hiker stepping directly opposite the current slope: `w ← w − η·g` | Slow | Lowest | Simple baselines, learning fundamentals |
+| **Mini-Batch SGD** | Updates after a small batch (e.g., **32–256 rows**) | Fast | Low | GPU-friendly standard batching |
+| **SGD + Momentum** | **Heavy bowling ball** keeping velocity: `v = βv + g`, `w ← w − η·v` | Medium–Fast | Low | **CNNs / Image classification** (with LR schedule) |
+| **RMSProp** | **Smart shoes** shrinking steps on steep slopes: `s = βs + (1−β)g²`, `w ← w − (η/√s)·g` | Fast | Medium | **RNNs / LSTMs**, Reinforcement Learning |
+| **Adam** | **Bowling ball + smart shoes** (`Momentum` + `RMSProp` combined!) | Very Fast | Higher (~2×) | **#1 default choice** for most DL projects |
+| **AdamW** | Adam + clean decoupled **Weight Decay** regularization | Very Fast | Higher (~2×) | **Transformers, LLMs & Vision Transformers (ViT)** |
+
+> **Rule of thumb:** Start with **`Adam`** (or **`AdamW`** for Transformers). Only switch to **`SGD + Momentum`** if you're training a CNN from scratch and want to squeeze out maximum test accuracy.
 
 ---
 
@@ -85,6 +87,27 @@ Start with one simple neuron (`ŷ = w·x + b`), **no activation**, and **MSE los
 
 ---
 
+## 2B. Nonlinear Example: Why 1 Layer Fails (XOR) & How 2 Layers Solve It
+
+Some real-world patterns **cannot** be separated by a single straight line — the famous **XOR** problem:
+- `(0, 0) → 0` · `(0, 1) → 1` · `(1, 0) → 1` · `(1, 1) → 0`
+
+Adding **1 hidden layer with 2 ReLU neurons** bends space so a single straight output neuron can now separate them!
+- **Hidden Neuron `h₁` (OR-ish):** `h₁ = ReLU(1·x₁ + 1·x₂ + 0)`
+- **Hidden Neuron `h₂` (AND-ish):** `h₂ = ReLU(1·x₁ + 1·x₂ − 1)`
+- **Output Neuron `ŷ`:** `ŷ = 1·h₁ − 2·h₂`
+
+| `x₁` | `x₂` | `h₁ = ReLU(x₁+x₂)` | `h₂ = ReLU(x₁+x₂−1)` | `ŷ = h₁ − 2h₂` | Target |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | **0** | 0 ✅ |
+| 0 | 1 | 1 | 0 | **1** | 1 ✅ |
+| 1 | 0 | 1 | 0 | **1** | 1 ✅ |
+| 1 | 1 | 2 | 1 | `2 − 2(1) =` **0** | 0 ✅ |
+
+*(Takeaway: **1 layer = 1 straight line**; **Hidden Layer + ReLU = bends & curves**!)*
+
+---
+
 ## 3. Generalization, Transfer Learning & Modern Tooling
 
 ### A. Generalization (Working on *Unseen* Data)
@@ -96,10 +119,14 @@ A model that scores 99% on training data but 60% on new data **memorized instead
 - **How We Protect Generalization:**
   1. **Train / Validation / Test Splits:** Train learns weights, Validation tunes settings, Test is the final unbiased exam.
   2. **Data Augmentation:** Slightly flip, crop, rotate, or add noise to training samples so the model sees variety.
-  3. **Regularization:**
+  3. **Regularization & Stability:**
      - **L2 / Weight Decay:** Gently penalizes huge weights to keep curves smooth.
      - **L1 (Lasso):** Pushes useless weights all the way to `0`.
-     - **Dropout:** Randomly turns off e.g. 20–50% of neurons each step so no single neuron dominates.
+     - **Dropout:** Randomly turns off e.g. 20–50% of neurons each training step so no single neuron dominates (forces redundant, team-based learning!). During **testing/inference**, all neurons stay ON (scaled appropriately).
+     - **Normalization (`BatchNorm` / `LayerNorm` / Input Scaling):**
+       - **Input Scaling (Standardization / Min-Max):** Puts all input features on a similar scale (e.g., mean `0`, std `1`) so gradient descent doesn't bounce across giant salary vs tiny age numbers.
+       - **BatchNorm:** Normalizes each layer's activations across a mini-batch (great for **CNNs / MLPs**).
+       - **LayerNorm:** Normalizes across the features of *one single example* (standard for **Transformers / LLMs**).
      - **Early Stopping:** Stops training as soon as validation loss starts rising.
 
 ### B. Transfer Learning

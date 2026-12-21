@@ -83,6 +83,7 @@
         </div>
         <div id="gdSvg" class="chart-wrap" style="margin-bottom:8px;"></div>
         <div id="gdMeta" class="meta-bar"></div>
+        <div id="gdCheatTable" class="table-wrap"></div>
       </div>
     </section>
 
@@ -115,6 +116,18 @@
       </div>
     </section>
 
+    <section id="chTwoLayer" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>1A. Nonlinear 2-Layer Example: Why Hidden Layers Solve XOR!</h2>
+          <p>A single straight line <strong>cannot</strong> separate <code>(0,1)</code> &amp; <code>(1,0)</code> from <code>(0,0)</code> &amp; <code>(1,1)</code>. Click any input to trace how <strong>1 Hidden Layer + ReLU</strong> bends space and solves it!</p>
+        </div>
+        <div id="xorTabs" class="seg-buttons"></div>
+      </div>
+      <div id="xorSvg" class="chart-wrap" style="margin-bottom:10px;"></div>
+      <div id="xorCards" class="card-grid-3"></div>
+    </section>
+
     <section id="chProd" class="panel section">
       <div class="sec-head">
         <h2>1B. Generalization, Transfer Learning &amp; Modern Tooling</h2>
@@ -141,7 +154,29 @@
           </ul>
         </div>
       </div>
-      <div id="prodCards" class="card-grid-3"></div>
+      <div id="prodCards" class="card-grid-3" style="margin-bottom:12px;"></div>
+      <div class="two-col">
+        <div class="card">
+          <strong>Normalization (Keep Numbers Balanced for Fast Training)</strong>
+          <p style="margin:4px 0 8px;color:var(--muted);">Giant inputs (Salary = <code>$100,000</code>) next to tiny ones (Age = <code>30</code>) make gradients wobble. Normalization puts every layer on a clean scale!</p>
+          <div id="normSvg" class="chart-wrap" style="margin-bottom:8px;"></div>
+          <ul class="sub-list">
+            <li><strong>Input Scaling (Z-Score / Min-Max):</strong> Rescales raw columns before training.</li>
+            <li><strong>BatchNorm:</strong> Normalizes across a mini-batch — great for <strong>CNNs / MLPs</strong>.</li>
+            <li><strong>LayerNorm:</strong> Normalizes inside each single example — standard in <strong>Transformers / LLMs</strong>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <strong>Dropout (Stop Neurons From Becoming Lazy!)</strong>
+          <p style="margin:4px 0 8px;color:var(--muted);">During training, Dropout randomly turns off neurons so the whole team learns instead of relying on 1 star neuron. Click below to simulate a training step!</p>
+          <div class="inline-controls">
+            <button id="dropBtn" type="button" class="mini-btn">Drop Random Neurons (Train Step)</button>
+            <button id="dropTestBtn" type="button" class="mini-btn secondary">Inference Mode (All ON)</button>
+          </div>
+          <div id="dropSvg" class="chart-wrap" style="margin-bottom:8px;"></div>
+          <div id="dropMeta" class="meta-bar"></div>
+        </div>
+      </div>
     </section>
 
     <section id="chNets" class="panel section">
@@ -214,6 +249,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/deep-learning-foundations-lab" target="_blank" rel="noopener">deep-learning-foundations-lab</a> · Companion to <a href="https://github.com/amirthaganeshp/gcp-ml-hands-on" target="_blank" rel="noopener">gcp-ml-hands-on</a></span>
   </footer>
-  <script src="app.js?v=20261220e" defer></script>
+  <script src="app.js?v=20261220f" defer></script>
 </body>
 </html>
