@@ -40,6 +40,7 @@
         <a href="#chSingle">1. Single-Layer Net (Reg vs Class)</a>
         <a href="#chProd">1B. Generalization, Transfer &amp; Tooling</a>
         <a href="#chNets">2. All 10 Neural Net Types</a>
+        <a href="#chLabs">2B. CNN Filter &amp; Epoch Lab</a>
         <a href="#chFrameworks">3. Frameworks</a>
         <a href="#chAttn">4. Attention &amp; Activations</a>
         <a href="#chGen">5. Generative AI</a>
@@ -191,6 +192,52 @@
       <div id="netCards" class="two-col"></div>
     </section>
 
+    <section id="chLabs" class="section two-col">
+      <div class="panel">
+        <div class="sec-head">
+          <h2>2B-1. Interactive 3×3 CNN Sliding Filter</h2>
+          <p>Slide a <strong>3×3 filter window</strong> across a <strong>5×5 pixel image</strong> to see how CNNs compute each cell of the <strong>3×3 Feature Map</strong> by element-wise multiplication &amp; sum.</p>
+        </div>
+        <div id="cnnFilterTabs" class="seg-buttons" style="margin-bottom:8px;"></div>
+        <div class="inline-controls">
+          <label>Row (0–2): <strong id="cnnRowVal">0</strong> <input id="cnnRow" type="range" min="0" max="2" step="1" value="0"></label>
+          <label>Col (0–2): <strong id="cnnColVal">0</strong> <input id="cnnCol" type="range" min="0" max="2" step="1" value="0"></label>
+          <button id="cnnNextBtn" type="button" class="mini-btn">Slide Next →</button>
+        </div>
+        <div id="cnnSvg" class="chart-wrap" style="margin-bottom:8px;"></div>
+        <div id="cnnMeta" class="meta-bar"></div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-head">
+          <h2>2B-2. Live Training Loop: Epoch &amp; Loss Curves</h2>
+          <p>Watch <strong>Train Loss</strong> (blue) vs <strong>Validation Loss</strong> (orange) over 30 epochs — switch to <em>Overfitting</em> to spot when <strong>Early Stopping</strong> saves your model!</p>
+        </div>
+        <div class="inline-controls">
+          <label>Mode:
+            <select id="epMode">
+              <option value="balanced">Balanced (Good Fit)</option>
+              <option value="overfit">Overfitting (Tiny Data)</option>
+            </select>
+          </label>
+          <label>LR (η):
+            <select id="epLr">
+              <option value="slow">0.02 (Too Slow)</option>
+              <option value="good" selected>0.10 (Just Right)</option>
+              <option value="high">0.45 (Noisy / High)</option>
+            </select>
+          </label>
+        </div>
+        <div class="inline-controls">
+          <button id="epStepBtn" type="button" class="mini-btn">Train +5 Epochs</button>
+          <button id="epRunBtn" type="button" class="mini-btn">Run All 30 Epochs</button>
+          <button id="epResetBtn" type="button" class="mini-btn secondary">Reset</button>
+        </div>
+        <div id="epSvg" class="chart-wrap" style="margin-bottom:8px;"></div>
+        <div id="epMeta" class="meta-bar"></div>
+      </div>
+    </section>
+
     <section id="chFrameworks" class="panel section">
       <div class="sec-head">
         <h2>3. Deep Learning Frameworks: When to Use What</h2>
@@ -249,6 +296,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/deep-learning-foundations-lab" target="_blank" rel="noopener">deep-learning-foundations-lab</a> · Companion to <a href="https://github.com/amirthaganeshp/gcp-ml-hands-on" target="_blank" rel="noopener">gcp-ml-hands-on</a></span>
   </footer>
-  <script src="app.js?v=20261220f" defer></script>
+  <script src="app.js?v=20261220g" defer></script>
 </body>
 </html>

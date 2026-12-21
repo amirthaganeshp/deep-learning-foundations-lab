@@ -649,6 +649,138 @@ function renderNets() {
   ].map(([cls, h, body]) => `<div class="${cls}"><strong>${h}</strong><span>${body}</span></div>`).join('');
 }
 
+// --- 2B-1. Interactive 3×3 CNN Sliding Filter ---
+const CNN_IMG = [
+  [1, 1, 0, 0, 0],
+  [1, 1, 0, 0, 0],
+  [1, 1, 0, 0, 0],
+  [1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1],
+];
+const CNN_FILTERS = {
+  vert: { lbl: 'Vertical Edge', k: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], div: 1, desc: 'Strong negative/positive score where dark & bright pixels meet vertically!' },
+  horiz: { lbl: 'Horizontal Edge', k: [[-1, -1, -1], [0, 0, 0], [1, 1, 1]], div: 1, desc: 'Lights up along horizontal edges (like the bottom bar of this L-shape).' },
+  blur: { lbl: 'Blur (Avg ÷ 9)', k: [[1, 1, 1], [1, 1, 1], [1, 1, 1]], div: 9, desc: 'Averages every 3×3 patch to soften sharp jumps.' },
+  sharp: { lbl: 'Sharpen', k: [[0, -1, 0], [-1, 5, -1], [0, -1, 0]], div: 1, desc: 'Boosts center pixel relative to its neighbors to accentuate contrast.' },
+};
+let cnnKey = 'vert';
+function cnnConvAt(r, c, f) {
+  let sum = 0;
+  for (let dr = 0; dr < 3; dr++) {
+    for (let dc = 0; dc < 3; dc++) {
+      sum += CNN_IMG[r + dr][c + dc] * f.k[dr][dc];
+    }
+  }
+  return sum / f.div;
+}
+function renderCnn() {
+  const f = CNN_FILTERS[cnnKey];
+  const r0 = Number(document.getElementById('cnnRow').value);
+  const c0 = Number(document.getElementById('cnnCol').value);
+  document.getElementById('cnnRowVal').textContent = String(r0);
+  document.getElementById('cnnColVal').textContent = String(c0);
+  document.getElementById('cnnFilterTabs').innerHTML = Object.entries(CNN_FILTERS).map(([id, obj]) => `<button type="button" class="seg-btn ${id === cnnKey ? 'active' : ''}" data-id="${id}">${obj.lbl}</button>`).join('');
+  document.getElementById('cnnFilterTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { cnnKey = b.dataset.id; renderCnn(); }));
+
+  let imgSvg = '';
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const v = CNN_IMG[r][c];
+      const inWin = r >= r0 && r < r0 + 3 && c >= c0 && c < c0 + 3;
+      imgSvg += `<rect x="${12 + c * 28}" y="${28 + r * 28}" width="26" height="26" rx="3" fill="${v ? '#38bdf8' : 'rgba(15,23,42,0.5)'}" opacity="${v ? 0.78 : 1}" stroke="${inWin ? '#fb923c' : 'var(--border)'}" stroke-width="${inWin ? 2.2 : 1}"/>`;
+      imgSvg += `<text x="${25 + c * 28}" y="${45 + r * 28}" text-anchor="middle" fill="${v ? '#0f172a' : 'var(--muted)'}" font-size="10.5" font-weight="700">${v}</text>`;
+    }
+  }
+  let kerSvg = '';
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const kv = f.k[r][c];
+      kerSvg += `<rect x="${182 + c * 28}" y="${56 + r * 28}" width="26" height="26" rx="3" fill="${kv > 0 ? 'rgba(52,211,153,0.28)' : kv < 0 ? 'rgba(251,146,60,0.28)' : 'rgba(148,163,184,0.14)'}" stroke="var(--border)"/>`;
+      kerSvg += `<text x="${195 + c * 28}" y="${73 + r * 28}" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">${kv}</text>`;
+    }
+  }
+  let outSvg = '';
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const val = cnnConvAt(r, c, f);
+      const act = r === r0 && c === c0;
+      outSvg += `<rect x="${296 + c * 32}" y="${56 + r * 28}" width="30" height="26" rx="3" fill="${act ? 'rgba(167,139,250,0.45)' : 'rgba(167,139,250,0.14)'}" stroke="${act ? '#fb923c' : '#a78bfa'}" stroke-width="${act ? 2.4 : 1.2}"/>`;
+      outSvg += `<text x="${311 + c * 32}" y="${73 + r * 28}" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="700">${f.div === 1 ? val : val.toFixed(1)}</text>`;
+    }
+  }
+  const activeOut = cnnConvAt(r0, c0, f);
+  document.getElementById('cnnSvg').innerHTML = `
+  <svg viewBox="0 0 410 182">
+    <text x="82" y="18" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">5×5 Input Image (L-shape)</text>
+    ${imgSvg}
+    <text x="167" y="102" text-anchor="middle" fill="#fb923c" font-size="14" font-weight="700">×</text>
+    <text x="224" y="46" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">3×3 Filter</text>
+    ${kerSvg}
+    <text x="281" y="102" text-anchor="middle" fill="var(--muted)" font-size="14" font-weight="700">=</text>
+    <text x="344" y="46" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="700">3×3 Feature Map</text>
+    ${outSvg}
+  </svg>`;
+  document.getElementById('cnnMeta').innerHTML = `<strong>Output cell (${r0}, ${c0}) = ${f.div === 1 ? activeOut : activeOut.toFixed(2)}</strong> · ${f.desc}`;
+}
+document.getElementById('cnnRow').addEventListener('input', renderCnn);
+document.getElementById('cnnCol').addEventListener('input', renderCnn);
+document.getElementById('cnnNextBtn').addEventListener('click', () => {
+  let r = Number(document.getElementById('cnnRow').value);
+  let c = Number(document.getElementById('cnnCol').value) + 1;
+  if (c > 2) { c = 0; r = (r + 1) % 3; }
+  document.getElementById('cnnRow').value = String(r);
+  document.getElementById('cnnCol').value = String(c);
+  renderCnn();
+});
+
+// --- 2B-2. Live Training Loop: Epoch & Loss Curve ---
+let epCount = 12;
+function epCurveData() {
+  const mode = document.getElementById('epMode').value;
+  const lr = document.getElementById('epLr').value;
+  const speed = lr === 'slow' ? 0.055 : lr === 'high' ? 0.24 : 0.14;
+  const wobble = lr === 'high' ? 0.09 : 0.015;
+  const pts = [];
+  for (let e = 1; e <= 30; e++) {
+    const tr = Math.max(0.06, 0.96 * Math.exp(-speed * e) + 0.04 + Math.sin(e * 2.1) * wobble);
+    const overPenalty = mode === 'overfit' && e > 10 ? 0.028 * (e - 10) : 0;
+    const va = Math.max(0.14, 0.98 * Math.exp(-speed * 0.85 * e) + 0.14 + overPenalty + Math.cos(e * 1.7) * wobble);
+    pts.push({ e, tr: Math.min(1.05, tr), va: Math.min(1.05, va) });
+  }
+  return pts;
+}
+function renderEpochs() {
+  const data = epCurveData().slice(0, epCount);
+  const mapX = (e) => 34 + ((e - 1) / 29) * 356;
+  const mapY = (l) => 142 - Math.min(1.05, l) * 112;
+  const trLine = data.map((d) => `${mapX(d.e).toFixed(1)},${mapY(d.tr).toFixed(1)}`).join(' ');
+  const vaLine = data.map((d) => `${mapX(d.e).toFixed(1)},${mapY(d.va).toFixed(1)}`).join(' ');
+  let best = data[0];
+  data.forEach((d) => { if (d.va < best.va) best = d; });
+  const showStop = document.getElementById('epMode').value === 'overfit' && epCount > 12;
+  document.getElementById('epSvg').innerHTML = `
+  <svg viewBox="0 0 410 165">
+    <line x1="34" y1="142" x2="390" y2="142" stroke="var(--border)"/>
+    <line x1="34" y1="22" x2="34" y2="142" stroke="var(--border)"/>
+    ${showStop ? `<line x1="${mapX(best.e).toFixed(1)}" y1="22" x2="${mapX(best.e).toFixed(1)}" y2="142" stroke="#34d399" stroke-width="1.8" stroke-dasharray="4,3"/><text x="${mapX(best.e).toFixed(1)}" y="18" text-anchor="middle" fill="#34d399" font-size="9" font-weight="700">Early Stop (Ep ${best.e})</text>` : ''}
+    <polyline points="${trLine}" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+    <polyline points="${vaLine}" fill="none" stroke="#fb923c" stroke-width="2.4"/>
+    <circle cx="${mapX(best.e).toFixed(1)}" cy="${mapY(best.va).toFixed(1)}" r="4.5" fill="#34d399"/>
+    <text x="42" y="34" fill="#38bdf8" font-size="9.5" font-weight="700">— Train Loss</text>
+    <text x="122" y="34" fill="#fb923c" font-size="9.5" font-weight="700">— Validation Loss</text>
+    <text x="212" y="158" text-anchor="middle" fill="var(--muted)" font-size="9.5">Epochs (1 → ${epCount} / 30)</text>
+  </svg>`;
+  const last = data[data.length - 1];
+  document.getElementById('epMeta').innerHTML = showStop
+    ? `<strong style="color:var(--accent-2)">Early Stopping triggered at Epoch ${best.e}</strong> (Val Loss ${best.va.toFixed(2)}). After that, Train keeps dropping (${last.tr.toFixed(2)}) while Val climbs (${last.va.toFixed(2)}) = overfitting!`
+    : `Epoch <strong>${epCount}</strong>: Train Loss = <strong>${last.tr.toFixed(2)}</strong> · Val Loss = <strong>${last.va.toFixed(2)}</strong> · Best Val = ${best.va.toFixed(2)} (Ep ${best.e}).`;
+}
+document.getElementById('epMode').addEventListener('change', renderEpochs);
+document.getElementById('epLr').addEventListener('change', renderEpochs);
+document.getElementById('epStepBtn').addEventListener('click', () => { epCount = Math.min(30, epCount + 5); renderEpochs(); });
+document.getElementById('epRunBtn').addEventListener('click', () => { epCount = 30; renderEpochs(); });
+document.getElementById('epResetBtn').addEventListener('click', () => { epCount = 5; renderEpochs(); });
+
 // --- 3. Frameworks Grid ---
 const FWS = [
   ['PyTorch ↗', 'Meta / Open · Research & LLMs', 'Pythonic dynamic debugging, industry standard for research & Hugging Face.', 'https://pytorch.org/tutorials/'],
@@ -824,6 +956,8 @@ renderXor();
 renderBv();
 renderDrop(false);
 renderNets();
+renderCnn();
+renderEpochs();
 renderAct();
 renderAttn();
 renderGen();
